@@ -11,7 +11,7 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
  let user=null,isTeacher=false,classrooms=[],templates=[],activeClassId=null,activeCompetition=null,activeTeam=null,activeRole=null,activeRoles=[],amazonRoundTimerInterval=null;
 
  function say(message,success=false){$("competitionMessage").textContent=message;$("competitionMessage").classList.toggle("success",success);}
- function statusLabel(value){if(value==="manufacturer")return "FULFILLMENT OPERATIONS MANAGER";if(value==="retailer")return "STORE & DEMAND MANAGER";return (value||"").replaceAll("_"," ").toUpperCase();}
+ function statusLabel(value){const labels={procurement:"XARIDLAR BO‘YICHA MUTAXASSIS",supplier:"YETKAZIB BERUVCHI",manufacturer:"ISHLAB CHIQARISH MENEJERI",warehouse:"OMBOR MENEJERI",transport:"TRANSPORT MENEJERI",operations:"OPERATSIYALAR MENEJERI",retailer:"DO‘KON VA TALAB MENEJERI",customer:"MIJOZ",finance:"MOLIYA MUTAXASSISI",analyst:"TAHLILCHI"};return labels[value]||String(value||"").replaceAll("_"," ").toUpperCase();}
  const isAmazonCase=()=>activeCompetition?.settings?.case_code==="amazon-global-combined-crisis";
  const isSupermarketCase=()=>activeCompetition?.settings?.case_code==="supermarket-crisis-7day";
  const requiredRoles=()=>isSupermarketCase()?["procurement","supplier","manufacturer","warehouse","transport","retailer"]:["procurement","supplier","manufacturer","warehouse","transport"];
@@ -156,7 +156,7 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
    btn.addEventListener("click",()=>{
     $("competitionDecisionDomain").value=challenge.domain;
     $("competitionDecisionType").value=challenge.title.slice(0,80);
-    $("competitionDecisionRationale").placeholder="Address this live exception: "+challenge.prompt;
+    $("competitionDecisionRationale").placeholder="Ushbu joriy muammoni hal qiling: "+challenge.prompt;
     say("Joriy muammo qaror shakliga qo‘shildi.",true);
     $("competitionDecisionForm").scrollIntoView({behavior:"smooth",block:"start"});
    });
