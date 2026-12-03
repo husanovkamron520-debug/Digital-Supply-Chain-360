@@ -64,7 +64,7 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
   card.append(panel);
  }
  function localDateTimeValue(value){const d=new Date(value);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);}
- function applySupplierNegotiationBounds(s){
+ function applyYetkazib beruvchiNegotiationBounds(s){
   const baseLead=Number(s.base_lead_time_days),baseCost=Number(s.base_unit_cost),baseReliability=Number(s.base_reliability_score);
   const minLead=Math.max(1,Math.floor(baseLead*.7)),maxLead=Math.min(90,Math.ceil(baseLead*1.5));
   const minCost=(baseCost*.8).toFixed(2),maxCost=(baseCost*1.25).toFixed(2);
@@ -72,7 +72,7 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
   $("competitionTermsLeadTime").min=String(minLead);$("competitionTermsLeadTime").max=String(maxLead);
   $("competitionTermsUnitCost").min=minCost;$("competitionTermsUnitCost").max=maxCost;
   $("competitionTermsReliability").min=String(minReliability);$("competitionTermsReliability").max=String(maxReliability);
-  $("competitionSupplierNegotiationNote").textContent="Allowed range: "+minLead+"–"+maxLead+" days · "+minCost+"–"+maxCost+" cost · "+minReliability+"–"+maxReliability+" reliability. Improving all three terms at once is not allowed.";
+  $("competitionYetkazib beruvchiNegotiationNote").textContent="Ruxsat etilgan oraliq: "+minLead+"–"+maxLead+" kun · "+minCost+"–"+maxCost+" xarajat · "+minReliability+"–"+maxReliability+" ishonchlilik. Uchala shartni bir vaqtda yaxshilashga ruxsat berilmaydi.";
  }
  function addEmpty(host,message){host.replaceChildren(el("p","empty-state",message));}
  function formatSimulationMoney(value){
@@ -119,7 +119,7 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
    host.append(card);
   }
  }
- function setHidden(id,value){$(id).hidden=value;}
+ function setHidden(id,value){const aliases={competitionProcurementPanel:"competitionXaridlarPanel"};const node=$(aliases[id]||id);if(node)node.hidden=!!value;}
 
  const telegramGenerateButton=$("telegramLinkGenerateButton");
  if(telegramGenerateButton){
@@ -145,19 +145,19 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
 
  function renderLiveChallenges(challenges){
   const host=$("competitionLiveChallenges");if(!host)return;host.replaceChildren();
-  if(!challenges.length){addEmpty(host,"No live exceptions. Complete a preventive risk review before the next round.");return;}
+  if(!challenges.length){addEmpty(host,"Hozircha faol muammo aniqlanmadi. Keyingi bosqichdan oldin xavflarni oldindan baholang.");return;}
   for(const challenge of challenges.slice(0,4)){
    const card=el("article","competition-challenge-card");
    const head=el("div","competition-challenge-head");
    head.append(el("b","",challenge.title),el("span","competition-challenge-severity",challenge.severity));
    card.append(head,el("p","",challenge.prompt));
    if(challenge.evidence)card.append(el("small","",challenge.evidence));
-   const btn=el("button","secondary-button","Use in decision");btn.type="button";
+   const btn=el("button","secondary-button","Qarorda qo‘llash");btn.type="button";
    btn.addEventListener("click",()=>{
     $("competitionDecisionDomain").value=challenge.domain;
     $("competitionDecisionType").value=challenge.title.slice(0,80);
     $("competitionDecisionRationale").placeholder="Address this live exception: "+challenge.prompt;
-    say("Live challenge added to your decision form.",true);
+    say("Joriy muammo qaror shakliga qo‘shildi.",true);
     $("competitionDecisionForm").scrollIntoView({behavior:"smooth",block:"start"});
    });
    card.append(btn);host.append(card);
@@ -289,13 +289,13 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
      if(activeCompetition.status==="draft"){
       const edit=el("button","secondary-button","Edit");edit.type="button";
       const form=el("form","competition-member-edit");form.hidden=true;
-      const teamSelect=el("select","");teamSelect.setAttribute("aria-label","Assign team for "+(member.profiles?.full_name||"student"));
+      const teamSelect=el("select","");teamSelect.setAttribute("aria-label","Biriktirish team for "+(member.profiles?.full_name||"student"));
       for(const target of teamRows)teamSelect.append(option(target.name,target.id));
       teamSelect.value=team.id;
-      const roleSelect=el("select","");roleSelect.setAttribute("aria-label","Assign role for "+(member.profiles?.full_name||"student"));
+      const roleSelect=el("select","");roleSelect.setAttribute("aria-label","Biriktirish role for "+(member.profiles?.full_name||"student"));
       for(const role of roles)roleSelect.append(option(statusLabel(role),role));
       roleSelect.value=member.operational_role;
-      const save=el("button","secondary-button","Save assignment");save.type="submit";
+      const save=el("button","secondary-button","Biriktirishni saqlash");save.type="submit";
       form.append(teamSelect,roleSelect,save);
       edit.addEventListener("click",()=>{form.hidden=!form.hidden;edit.textContent=form.hidden?"Edit":"Cancel";});
       form.addEventListener("submit",async e=>{
@@ -311,17 +311,17 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
     card.append(readiness,list);
     if(activeCompetition.status==="draft"){
      const form=el("form","competition-inline-form");
-     const studentSelect=el("select","");studentSelect.required=true;studentSelect.append(option("Select student…",""));
+     const studentSelect=el("select","");studentSelect.required=true;studentSelect.append(option("O‘quvchini tanlang…",""));
      const assigned=new Set((members||[]).map(m=>m.student_id));
      for(const s of studentRows)if(!assigned.has(s.student_id))studentSelect.append(option(s.profiles?.full_name||"Student",s.student_id));
      const roleSelect=el("select","");for(const r of roles)roleSelect.append(option(statusLabel(r),r));
-     const add=el("button","secondary-button","Assign");add.type="submit";
+     const add=el("button","secondary-button","Biriktirish");add.type="submit";
      form.append(studentSelect,roleSelect,add);
      form.addEventListener("submit",async e=>{
       e.preventDefault();add.disabled=true;
       try{
        const {error}=await db.rpc("assign_competition_member",{p_competition_id:activeCompetition.id,p_team_id:team.id,p_student_id:studentSelect.value,p_operational_role:roleSelect.value});
-       if(error)throw error;say("Student assigned to "+team.name,true);await loadCompetition();
+       if(error)throw error;say("O‘quvchi quyidagi jamoaga biriktirildi: "+team.name,true);await loadCompetition();
       }catch(err){say(err.message);add.disabled=false;}
      });
      card.append(form);
@@ -332,7 +332,7 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
   $("competitionTaskTeam").replaceChildren(...teamRows.map(t=>option(t.name,t.id)));
   $("competitionTaskRole").replaceChildren(...roles.map(r=>option(statusLabel(r),r)));
   $("competitionTaskList").replaceChildren();
-  if(!taskRows.length)addEmpty($("competitionTaskList"),"No team tasks yet.");
+  if(!taskRows.length)addEmpty($("competitionTaskList"),"Jamoaga hali vazifa biriktirilmagan.");
   for(const task of taskRows){
    const card=el("article","competition-task-card");
    const assignedMember=(allMemberRows||[]).find(m=>m.student_id===task.assigned_to&&m.team_id===task.team_id);
@@ -372,7 +372,7 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
    if(d.score!==null)card.append(el("strong","",d.score+"/100 · "+(d.feedback||"Evaluated")));
    else{
     const form=el("form","competition-rubric-form");
-    const criteria=[["Quantitative accuracy",30],["Feasibility",25],["Cost / service / risk trade-off",20],["Cross-functional impact",15],["Evidence and clarity",10]];
+    const criteria=[["Hisob-kitob aniqligi",30],["Amalga oshirish imkoniyati",25],["Xarajat / xizmat / xavf muvozanati",20],["Bo‘limlararo ta’sir",15],["Dalillar va aniqlik",10]];
     const scoreInputs=[];
     for(const [label,max] of criteria){
      const field=el("label","competition-rubric-field");
@@ -381,8 +381,8 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
      scoreInputs.push(input);field.append(input);form.append(field);
     }
     const total=el("strong","competition-rubric-total","Total: — / 100");
-    const feedback=el("input","");feedback.placeholder="Feedback and improvement advice (optional)";
-    const submit=el("button","secondary-button","Save rubric score");submit.type="submit";
+    const feedback=el("input","");feedback.placeholder="Izoh va takomillashtirish tavsiyasi (ixtiyoriy)";
+    const submit=el("button","secondary-button","Baholash mezonlarini saqlash");submit.type="submit";
     const updateTotal=()=>{const complete=scoreInputs.every(input=>input.value!=="");const value=scoreInputs.reduce((sum,input)=>sum+(Number(input.value)||0),0);total.textContent=complete?"Total: "+value+" / 100":"Total: — / 100";submit.disabled=!complete||scoreInputs.some((input,index)=>Number(input.value)>criteria[index][1]||Number(input.value)<0);};
     scoreInputs.forEach(input=>input.addEventListener("input",updateTotal));
     form.append(total,feedback,submit);
@@ -505,8 +505,8 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
   setHidden("competitionTaskForm",!["draft","active"].includes(activeCompetition.status)||!teamRows.length);
   setHidden("competitionTaskPackButton",!["draft","active"].includes(activeCompetition.status)||!teamRows.length||taskRows.length>0);
   const sizeBalanced=teamSizes.length>0&&Math.max(...teamSizes)-Math.min(...teamSizes)<=1;
-  const everyStudentAssigned=assignedStudentCount===studentRows.length;
-  const readyToStart=allTeamsReady&&sizeBalanced&&everyStudentAssigned;
+  const everyStudentBiriktirished=assignedStudentCount===studentRows.length;
+  const readyToStart=allTeamsReady&&sizeBalanced&&everyStudentBiriktirished;
   setHidden("competitionStartButton",!draft||teamRows.length<2);
   $("competitionStartButton").textContent="Start competition";
   $("competitionStartButton").disabled=!readyToStart;
@@ -662,13 +662,13 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
   for(const [label,value] of summaryValues){const card=el("div","competition-metric");card.append(el("span","",label),el("strong","",value));summary.append(card);}
   host.append(summary);
   const demand=el("div","competition-task-card");
-  demand.append(el("b","","Inqiroz ko‘rsatkichlari"),el("p","","Talab +40% · Supplier A (Xitoy) 22 kun · Supplier B (Germaniya) 8 kun · Supplier C (AQSH) 5 kun · 5 ta SKU · 9,800 dona jami talab"));
+  demand.append(el("b","","Inqiroz ko‘rsatkichlari"),el("p","","Talab +40% · Yetkazib beruvchi A (Xitoy) 22 kun · Yetkazib beruvchi B (Germaniya) 8 kun · Yetkazib beruvchi C (AQSH) 5 kun · 5 ta SKU · 9,800 dona jami talab"));
   host.append(demand);
   const stock=el("div","competition-task-card");stock.append(el("b","","Inventar holati"));
   for(const sku of skus){const item=(inventory||[]).find(x=>x.sku===sku.sku);stock.append(el("p","",sku.sku+" · "+sku.item_name+" — "+Number(item?.quantity||0).toLocaleString()+" dona / boshlang‘ich "+Number(sku.opening_stock).toLocaleString()+" · talab "+Number(sku.crisis_demand).toLocaleString()));}
   host.append(stock);
 
-  const offersCard=el("div","competition-task-card");offersCard.append(el("b","","Supplier takliflari · MOQ · 30 kunlik quvvat"));
+  const offersCard=el("div","competition-task-card");offersCard.append(el("b","","Yetkazib beruvchi takliflari · MOQ · 30 kunlik quvvat"));
   for(const sku of skus){
    const line=el("p","");
    const detail=offers.filter(o=>o.sku===sku.sku).map(o=>o.supplier_code+" $"+Number(o.unit_price).toFixed(2)+" · MOQ "+o.moq+" · cap "+Number(o.max_capacity).toLocaleString()+" · "+o.lead_time_days+" kun · OTIF "+o.otif_pct+"% · defect "+o.defect_rate_pct+"%").join(" | ");
@@ -710,21 +710,21 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
    card.append(el("h4","","Favqulodda rezerv"),reserveForm);host.append(card);
   }
   if(activeRole==="supplier"){
-   const card=el("div","competition-task-card");card.append(el("h4","","Supplier Relations Manager"),el("p","","Uchta supplier bilan yetkazib berish majburiyatini tasdiqlang, A supplier kechikishini eskalatsiya qiling va B/C alternativ manbalar bilan SLA xavfini boshqaring. Bu qaydlar majburiy bo‘lmagan muloqot jurnali: supplier quvvatini band qilmaydi va PO ETA’sini o‘zgartirmaydi; haqiqiy quvvat va ETA faqat Procurement Manager joylashtirgan PO’dan olinadi."));
+   const card=el("div","competition-task-card");card.append(el("h4","","Yetkazib beruvchi Relations Manager"),el("p","","Uchta supplier bilan yetkazib berish majburiyatini tasdiqlang, A supplier kechikishini eskalatsiya qiling va B/C alternativ manbalar bilan SLA xavfini boshqaring. Bu qaydlar majburiy bo‘lmagan muloqot jurnali: supplier quvvatini band qilmaydi va PO ETA’sini o‘zgartirmaydi; haqiqiy quvvat va ETA faqat Procurement Manager joylashtirgan PO’dan olinadi."));
    const form=el("form","competition-inline-form"),supplier=el("select",""),skuSelect=el("select",""),qty=el("input",""),arrival=el("input",""),status=el("select",""),note=el("input","");
    for(const code of ["SUP-A","SUP-B","SUP-C"])supplier.append(option(code+" · "+({"SUP-A":"China","SUP-B":"Germany","SUP-C":"USA"}[code]),code));
    for(const sku of skus)skuSelect.append(option(sku.sku+" · "+sku.item_name,sku.sku));
-   qty.type="number";qty.min="1";qty.placeholder="Supplier tasdiqlagan miqdor";qty.required=true;
+   qty.type="number";qty.min="1";qty.placeholder="Yetkazib beruvchi tasdiqlagan miqdor";qty.required=true;
    arrival.type="number";arrival.min="1";arrival.max="30";arrival.required=true;arrival.placeholder="Kutilayotgan yetib kelish kuni";
    status.append(option("Confirmed","confirmed"),option("At risk","at_risk"),option("Escalated","escalated"));
-   note.placeholder="Supplier bilan muloqot, SLA yoki eskalatsiya tafsiloti";note.required=true;
-   const btn=el("button","secondary-button","Supplier commitment qayd etish");btn.type="submit";
+   note.placeholder="Yetkazib beruvchi bilan muloqot, SLA yoki eskalatsiya tafsiloti";note.required=true;
+   const btn=el("button","secondary-button","Yetkazib beruvchi commitment qayd etish");btn.type="submit";
    form.append(supplier,skuSelect,qty,arrival,status,note,btn);
    const setArrival=()=>{const offer=offers.find(o=>o.supplier_code===supplier.value&&o.sku===skuSelect.value);const earliest=(round-1)*10+1+Number(offer?.lead_time_days||1);arrival.min=String(earliest);arrival.value=String(Math.min(30,earliest));};
    supplier.addEventListener("change",setArrival);skuSelect.addEventListener("change",setArrival);setArrival();
-   form.addEventListener("submit",async e=>{e.preventDefault();btn.disabled=true;try{const {error}=await db.rpc("amazon_record_supplier_commitment",{p_team_id:teamId,p_supplier_code:supplier.value,p_sku:skuSelect.value,p_quantity:Number(qty.value),p_expected_arrival_day:Number(arrival.value),p_status:status.value,p_note:note.value});if(error)throw error;say("Supplier commitment qayd etildi.",true);await loadTeamOperations();}catch(err){say(err.message);btn.disabled=false;}});
+   form.addEventListener("submit",async e=>{e.preventDefault();btn.disabled=true;try{const {error}=await db.rpc("amazon_record_supplier_commitment",{p_team_id:teamId,p_supplier_code:supplier.value,p_sku:skuSelect.value,p_quantity:Number(qty.value),p_expected_arrival_day:Number(arrival.value),p_status:status.value,p_note:note.value});if(error)throw error;say("Yetkazib beruvchi commitment qayd etildi.",true);await loadTeamOperations();}catch(err){say(err.message);btn.disabled=false;}});
    card.append(form);
-   card.append(el("h4","","Supplier commitments & escalations"));
+   card.append(el("h4","","Yetkazib beruvchi commitments & escalations"));
    if(!commitments.length)card.append(el("p","empty-state","Hozircha supplier commitment qayd etilmagan."));
    for(const item of commitments)card.append(el("p","",item.supplier_code+" · "+item.sku+" · "+item.committed_quantity+" dona · Day "+item.expected_arrival_day+" · "+statusLabel(item.commitment_status)+" — "+item.note));
    host.append(card);
@@ -842,7 +842,7 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
   for(const r of [metricResult,supplierResult,inventoryResult,poResult,orderResult,shipmentResult,clockResult,taskMetricResult,teamResult,productionResult])if(r.error)throw r.error;
   const canOperate=activeCompetition.status==="active";
   const canPlan=canOperate&&clockResult.data.current_round<clockResult.data.round_limit;
-  for(const id of ["competitionSupplierTermsForm","competitionPurchaseOrderForm","competitionProductionForm","competitionCustomerOrderForm","competitionDecisionForm"]){const form=$(id);const enabled=id==="competitionDecisionForm"?canOperate:canPlan;if(form)form.querySelectorAll("input,select,textarea,button").forEach(control=>control.disabled=!enabled);}
+  for(const id of ["competitionYetkazib beruvchiTermsForm","competitionPurchaseOrderForm","competitionProductionForm","competitionCustomerOrderForm","competitionDecisionForm"]){const form=$(id);const enabled=id==="competitionDecisionForm"?canOperate:canPlan;if(form)form.querySelectorAll("input,select,textarea,button").forEach(control=>control.disabled=!enabled);}
   const producedThisRound=(productionResult.data||[]).filter(x=>x.production_round===clockResult.data.current_round).reduce((sum,x)=>sum+Number(x.produced_quantity),0);
   const remainingProductionCapacity=Math.max(0,Number(teamResult.data.production_capacity_units)-producedThisRound);
   $("competitionCustomerDue").min=localDateTimeValue(clockResult.data.virtual_now);
@@ -862,18 +862,18 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
   window.supplyChainWarehouseTeamName=teamResult.data?.name||"Jamoa ombori";
   const virtualNow=new Date(clockResult.data.virtual_now);
   const liveChallenges=[];
-  const addChallenge=(severity,title,domain,prompt,evidence)=>liveChallenges.push({severity,title,domain,prompt,evidence,rank:severity==="CRITICAL"?3:severity==="HIGH"?2:1});
+  const addChallenge=(severity,title,domain,prompt,evidence)=>liveChallenges.push({severity,title,domain,prompt,evidence,rank:severity==="JIDDIY"?3:severity==="YUQORI"?2:1});
   const remainingForOrder=order=>Math.max(0,Number(order.quantity)-shipments.filter(s=>s.order_id===order.id&&s.status!=="cancelled").reduce((sum,s)=>sum+Number(s.quantity),0));
   if(activeRole==="warehouse"){
    for(const item of inventory.filter(x=>Number(x.quantity)<=Number(x.reorder_level)).slice(0,3)){
-    addChallenge(Number(item.quantity)===0?"CRITICAL":"HIGH","Replenishment exception · "+item.item_name,"inventory",
-     "Available stock is "+item.quantity+" units against a reorder point of "+item.reorder_level+". Calculate the replenishment gap, inventory position including open POs, and the service risk before deciding whether to expedite or wait.",
+    addChallenge(Number(item.quantity)===0?"JIDDIY":"YUQORI","Zaxirani to‘ldirish muammosi · "+item.item_name,"inventory",
+     "Mavjud zaxira: "+item.quantity+" birlik, qayta buyurtma nuqtasi esa "+item.reorder_level+". Shoshilinch buyurtma berish yoki kutish haqida qaror qilishdan oldin zaxira tanqisligini, ochiq xarid buyurtmalarini hisobga olgan joriy zaxira holatini va xizmat ko‘rsatish xavfini hisoblang.",
      "SKU "+item.sku+" · "+item.quantity+" on hand · reorder at "+item.reorder_level);
    }
    for(const po of pos.filter(x=>["placed","partially_received"].includes(x.status)).slice(0,2)){
     const available=new Date(po.available_at||po.expected_at),days=(available-virtualNow)/86400000;
     if(days<=3){
-     addChallenge(days<=0?"HIGH":"MEDIUM","Inbound receipt control · "+po.po_number,"inventory",
+     addChallenge(days<=0?"YUQORI":"MEDIUM","Inbound receipt control · "+po.po_number,"inventory",
       "Purchase order "+po.po_number+" has "+(po.quantity-po.received_quantity)+" units outstanding. Availability is "+(days<=0?"reached":"in "+Math.max(0,days).toFixed(1)+" virtual days")+". Decide the receiving sequence, verify quantity and protect put-away capacity.",
       po.item_name+" · "+po.received_quantity+"/"+po.quantity+" received");
     }
@@ -886,9 +886,9 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
   }
   if(["procurement","supplier"].includes(activeRole)){
    for(const supplier of suppliers.filter(x=>x.active&&(Number(x.reliability_score)<92||Number(x.lead_time_days)>Number(x.base_lead_time_days)||Number(x.unit_cost)>Number(x.base_unit_cost))).slice(0,3)){
-    addChallenge(Number(supplier.reliability_score)<85?"CRITICAL":"HIGH","Supplier performance variance · "+supplier.name,"procurement",
-     "Current supplier terms differ from baseline. Compare price, lead time and reliability; quantify the service exposure and propose an SLA recovery or alternative-source plan without improving every term for free.",
-     "Reliability "+supplier.reliability_score+"% · lead time "+supplier.lead_time_days+" days · unit cost "+Number(supplier.unit_cost).toFixed(2));
+    addChallenge(Number(supplier.reliability_score)<85?"JIDDIY":"YUQORI","Yetkazib beruvchi performance variance · "+supplier.name,"procurement",
+     "Yetkazib beruvchining amaldagi shartlari boshlang‘ich ko‘rsatkichlardan farq qiladi. Narx, yetkazib berish muddati va ishonchlilikni taqqoslang; xizmat ko‘rsatish xavfini hisoblang hamda barcha shartlarni bepul yaxshilashga urinmasdan, SLAni tiklash yoki muqobil manba rejasini taklif qiling.",
+     "Reliability "+supplier.reliability_score+"% · lead time "+supplier.lead_time_days+" kun · unit cost "+Number(supplier.unit_cost).toFixed(2));
    }
   }
   if(activeRole==="manufacturer"){
@@ -897,30 +897,30 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
    const openDemand=orders.filter(x=>!["delivered","cancelled"].includes(x.status)).reduce((sum,x)=>sum+remainingForOrder(x),0);
    const productionNeed=Math.max(0,openDemand-finished);
    if(productionNeed>raw){
-    addChallenge("CRITICAL","Raw-material constraint","production",
+    addChallenge("JIDDIY","Raw-material constraint","production",
      "Open unshipped demand exceeds available raw material by "+(productionNeed-raw)+" units. Calculate feasible good output, protect safety stock and coordinate a recovery plan with Procurement and Warehouse.",
      "Open demand "+openDemand+" · finished stock "+finished+" · raw material "+raw);
    }
    if(productionNeed>remainingProductionCapacity){
-    addChallenge("HIGH","Production capacity bottleneck","production",
+    addChallenge("YUQORI","Production capacity bottleneck","production",
      "Remaining round capacity is "+remainingProductionCapacity+" units against estimated net production need of "+productionNeed+". Build a feasible schedule and quantify the service impact of overtime, partial fulfilment or reprioritisation.",
      "Round "+clockResult.data.current_round+" · capacity remaining "+remainingProductionCapacity);
    }
   }
   if(activeRole==="transport"){
    for(const order of orders.filter(x=>!["delivered","cancelled"].includes(x.status)).map(order=>({...order,remaining:remainingForOrder(order),days:(new Date(order.due_at)-virtualNow)/86400000})).filter(x=>x.remaining>0&&x.days<=3).sort((a,b)=>a.days-b.days).slice(0,3)){
-    addChallenge(order.days<0?"CRITICAL":"HIGH","Customer due-date exposure · "+order.order_number,"transport",
+    addChallenge(order.days<0?"JIDDIY":"YUQORI","Customer due-date exposure · "+order.order_number,"transport",
      "There are "+order.remaining+" units still to dispatch and the due date is "+(order.days<0?Math.abs(order.days).toFixed(1)+" virtual days overdue":"in "+order.days.toFixed(1)+" virtual days")+". Compare route speed, cost and load capacity; propose a dispatch sequence that minimises expected late units.",
      order.item_name+" · "+order.remaining+" units remaining");
    }
    for(const shipment of shipments.filter(x=>x.status==="delayed"||(x.status==="in_transit"&&new Date(x.eta)<virtualNow)).slice(0,2)){
-    addChallenge("CRITICAL","Shipment exception · "+shipment.destination,"transport",
+    addChallenge("JIDDIY","Shipment exception · "+shipment.destination,"transport",
      "Shipment ETA has passed or the shipment is marked delayed. Assess customer impact, escalation timing and recovery routing; document who must be notified and what evidence confirms delivery.",
      shipment.quantity+" units · "+shipment.carrier+" · ETA "+new Date(shipment.eta).toLocaleDateString());
    }
   }
   if(activeRole==="finance"&&Number(m.cash_balance)<Number(m.starting_capital||100000)*.25){
-   addChallenge("HIGH","Working-capital pressure","finance",
+   addChallenge("YUQORI","Working-capital pressure","finance",
     "Cash balance has fallen below 25% of starting capital. Analyse outstanding purchase commitments, production costs and receivables; recommend which spend to defer without breaking customer service.",
     "Cash balance "+Number(m.cash_balance).toFixed(2));
   }
@@ -952,14 +952,14 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
   ];
   $("competitionLiveMetrics").replaceChildren();
   for(const [label,value] of metricCards){const card=el("div","competition-metric");card.append(el("span","",label),el("strong","",value));$("competitionLiveMetrics").append(card);}
-  $("competitionSupplierList").replaceChildren();
-  if(!suppliers.length)addEmpty($("competitionSupplierList"),"No suppliers registered.");
-  for(const s of suppliers){const row=el("article","competition-task-card");row.append(el("b","",s.name+" · "+s.supplier_code),el("p","",s.lead_time_days+" days · "+Number(s.unit_cost).toFixed(2)+" per unit · "+s.reliability_score+"% reliability"));$("competitionSupplierList").append(row);}
-  for(const id of ["competitionPOSupplier","competitionTermsSupplier"]){
+  $("competitionYetkazib beruvchiList").replaceChildren();
+  if(!suppliers.length)addEmpty($("competitionYetkazib beruvchiList"),"No suppliers registered.");
+  for(const s of suppliers){const row=el("article","competition-task-card");row.append(el("b","",s.name+" · "+s.supplier_code),el("p","",s.lead_time_days+" kun · "+Number(s.unit_cost).toFixed(2)+" per unit · "+s.reliability_score+"% reliability"));$("competitionYetkazib beruvchiList").append(row);}
+  for(const id of ["competitionPOYetkazib beruvchi","competitionTermsYetkazib beruvchi"]){
    $(id).replaceChildren(...suppliers.filter(s=>s.active).map(s=>option(s.name+" · "+s.lead_time_days+"d · "+Number(s.unit_cost).toFixed(2),s.id)));
   }
-  const selectedSupplier=suppliers.find(s=>s.id===$("competitionTermsSupplier").value)||suppliers[0];
-  if(selectedSupplier){$("competitionTermsSupplier").value=selectedSupplier.id;$("competitionTermsLeadTime").value=selectedSupplier.lead_time_days;$("competitionTermsUnitCost").value=selectedSupplier.unit_cost;$("competitionTermsReliability").value=selectedSupplier.reliability_score;applySupplierNegotiationBounds(selectedSupplier);}
+  const selectedYetkazib beruvchi=suppliers.find(s=>s.id===$("competitionTermsYetkazib beruvchi").value)||suppliers[0];
+  if(selectedYetkazib beruvchi){$("competitionTermsYetkazib beruvchi").value=selectedYetkazib beruvchi.id;$("competitionTermsLeadTime").value=selectedYetkazib beruvchi.lead_time_days;$("competitionTermsUnitCost").value=selectedYetkazib beruvchi.unit_cost;$("competitionTermsReliability").value=selectedYetkazib beruvchi.reliability_score;applyYetkazib beruvchiNegotiationBounds(selectedYetkazib beruvchi);}
   $("competitionPurchaseOrderList").replaceChildren();
   const outstandingPOs=pos.filter(p=>["placed","partially_received"].includes(p.status));
   if(!outstandingPOs.length)addEmpty($("competitionPurchaseOrderList"),"No outstanding purchase orders.");
@@ -992,7 +992,7 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
     const transportRate=Number(teamResult.data.company_templates?.operating_profile?.transport_cost_per_unit||0);
     const updateTransportCostBounds=()=>{const quantity=Number(qty.value);cost.min=(quantity*transportRate*.8).toFixed(2);cost.max=(quantity*transportRate*1.5).toFixed(2);cost.value=(quantity*transportRate).toFixed(2);cost.title="Allowed "+cost.min+"–"+cost.max+". Economy ≤90% takes 3 days; standard takes 2; express ≥125% takes 1 day.";};
     updateTransportCostBounds();qty.addEventListener("input",updateTransportCostBounds);
-    const costHint=el("small","","Economy ≤90%: 3 days · Standard: 2 days · Express ≥125%: 1 day");
+    const costHint=el("small","","Economy ≤90%: 3 kun · Standard: 2 kun · Express ≥125%: 1 day");
     const btn=el("button","secondary-button","Dispatch");btn.type="submit";form.append(qty,origin,dest,carrier,cost,costHint,btn);
     form.addEventListener("submit",async e=>{e.preventDefault();btn.disabled=true;try{const {error}=await db.rpc("competition_dispatch_shipment",{p_order_id:order.id,p_quantity:Number(qty.value),p_origin:origin.value.trim(),p_destination:dest.value.trim(),p_carrier:carrier.value.trim(),p_transport_cost:Number(cost.value)});if(error)throw error;say("Shipment dispatched. Inventory and cash were updated.",true);await loadTeamOperations();}catch(err){say(err.message);btn.disabled=false;}});
     card.append(form);
@@ -1011,8 +1011,8 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
    }
    $("competitionShipmentList").append(card);
   }
-  setHidden("competitionSupplierPanel",isAmazonCase()||!["supplier","procurement"].includes(activeRole));
-  setHidden("competitionSupplierTermsForm",isAmazonCase()||activeRole!=="supplier"||!canPlan);
+  setHidden("competitionYetkazib beruvchiPanel",isAmazonCase()||!["supplier","procurement"].includes(activeRole));
+  setHidden("competitionYetkazib beruvchiTermsForm",isAmazonCase()||activeRole!=="supplier"||!canPlan);
   setHidden("competitionProcurementPanel",isAmazonCase()||activeRole!=="procurement");
   setHidden("competitionWarehousePanel",isAmazonCase()||activeRole!=="warehouse");
   setHidden("competitionManufacturerPanel",isAmazonCase()||activeRole!=="manufacturer");
@@ -1099,7 +1099,7 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
   e.preventDefault();const btn=$("competitionManualTeamButton");btn.disabled=true;
   try{const {data:teamId,error}=await db.rpc("create_competition_team",{p_competition_id:activeCompetition.id,p_team_name:$("competitionManualTeamName").value.trim(),p_company_template_id:$("competitionTemplateSelect").value});if(error)throw error;
    if(isAmazonCase()){const init=await db.rpc("amazon_initialize_team",{p_team_id:teamId});if(init.error)throw init.error;}
-   $("competitionManualTeamName").value="";say("Team created. Assign its students below.",true);await loadCompetition();
+   $("competitionManualTeamName").value="";say("Team created. Biriktirish its students below.",true);await loadCompetition();
   }catch(err){say(err.message);}finally{btn.disabled=false;}
  });
  $("competitionTaskPackButton").addEventListener("click",async()=>{
@@ -1109,7 +1109,7 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
  $("competitionTaskForm").addEventListener("submit",async e=>{
   e.preventDefault();const btn=$("competitionTaskButton");btn.disabled=true;
   try{const {error}=await db.rpc("create_competition_task",{p_competition_id:activeCompetition.id,p_team_id:$("competitionTaskTeam").value,p_title:$("competitionTaskTitle").value.trim(),p_description:$("competitionTaskDescription").value.trim(),p_assigned_to:null,p_assigned_role:$("competitionTaskRole").value,p_priority:$("competitionTaskPriority").value,p_due_at:$("competitionTaskDue").value?new Date($("competitionTaskDue").value).toISOString():null});if(error)throw error;
-   $("competitionTaskForm").reset();say("Task assigned to the selected team role.",true);await loadCompetition();
+   $("competitionTaskForm").reset();say("Vazifa tanlangan jamoa roliga biriktirildi.",true);await loadCompetition();
   }catch(err){say(err.message);}finally{btn.disabled=false;}
  });
  $("competitionPauseButton").addEventListener("click",async()=>{
@@ -1122,17 +1122,17 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
   try{const {data,error}=await db.rpc("set_competition_status",{p_competition_id:activeCompetition.id,p_status:"active"});if(error)throw error;say("Competition started. Students can now work.",true);await loadCompetition();}catch(err){say(err.message);btn.disabled=false;}
  });
 
- $("competitionTermsSupplier").addEventListener("change",async()=>{
-  const {data,error}=await db.from("competition_suppliers").select("lead_time_days,unit_cost,reliability_score,base_lead_time_days,base_unit_cost,base_reliability_score").eq("id",$("competitionTermsSupplier").value).single();
-  if(!error&&data){$("competitionTermsLeadTime").value=data.lead_time_days;$("competitionTermsUnitCost").value=data.unit_cost;$("competitionTermsReliability").value=data.reliability_score;applySupplierNegotiationBounds(data);}
+ $("competitionTermsYetkazib beruvchi").addEventListener("change",async()=>{
+  const {data,error}=await db.from("competition_suppliers").select("lead_time_days,unit_cost,reliability_score,base_lead_time_days,base_unit_cost,base_reliability_score").eq("id",$("competitionTermsYetkazib beruvchi").value).single();
+  if(!error&&data){$("competitionTermsLeadTime").value=data.lead_time_days;$("competitionTermsUnitCost").value=data.unit_cost;$("competitionTermsReliability").value=data.reliability_score;applyYetkazib beruvchiNegotiationBounds(data);}
  });
- $("competitionSupplierTermsForm").addEventListener("submit",async e=>{
-  e.preventDefault();const btn=$("competitionSupplierTermsForm").querySelector("button");btn.disabled=true;
-  try{const {error}=await db.rpc("competition_update_supplier_terms",{p_supplier_id:$("competitionTermsSupplier").value,p_lead_time_days:Number($("competitionTermsLeadTime").value),p_unit_cost:Number($("competitionTermsUnitCost").value),p_reliability_score:Number($("competitionTermsReliability").value)});if(error)throw error;say("Supplier terms updated. New purchase orders will use these terms.",true);await loadTeamOperations();}catch(err){say(err.message);}finally{btn.disabled=false;}
+ $("competitionYetkazib beruvchiTermsForm").addEventListener("submit",async e=>{
+  e.preventDefault();const btn=$("competitionYetkazib beruvchiTermsForm").querySelector("button");btn.disabled=true;
+  try{const {error}=await db.rpc("competition_update_supplier_terms",{p_supplier_id:$("competitionTermsYetkazib beruvchi").value,p_lead_time_days:Number($("competitionTermsLeadTime").value),p_unit_cost:Number($("competitionTermsUnitCost").value),p_reliability_score:Number($("competitionTermsReliability").value)});if(error)throw error;say("Yetkazib beruvchi terms updated. New purchase orders will use these terms.",true);await loadTeamOperations();}catch(err){say(err.message);}finally{btn.disabled=false;}
  });
  $("competitionPurchaseOrderForm").addEventListener("submit",async e=>{
   e.preventDefault();const btn=$("competitionPurchaseOrderForm").querySelector("button");btn.disabled=true;
-  try{let error=null;if(isAmazonCase()){const supplier=await db.from("competition_suppliers").select("supplier_code").eq("id",$("competitionPOSupplier").value).single();if(supplier.error)throw supplier.error;const result=await db.rpc("amazon_place_purchase_order",{p_team_id:activeTeam,p_supplier_code:supplier.data.supplier_code,p_sku:$("competitionPOSku").value.trim(),p_quantity:Number($("competitionPOQuantity").value),p_order_day:null});error=result.error;}else{const result=await db.rpc("competition_create_purchase_order",{p_team_id:activeTeam,p_supplier_id:$("competitionPOSupplier").value,p_sku:$("competitionPOSku").value.trim(),p_item_name:$("competitionPOItemName").value.trim(),p_quantity:Number($("competitionPOQuantity").value)});error=result.error;}if(error)throw error;say("Purchase order placed. Supplier capacity, MOQ, budget and ETA validated.",true);await loadTeamOperations();}catch(err){say(err.message);}finally{btn.disabled=false;}
+  try{let error=null;if(isAmazonCase()){const supplier=await db.from("competition_suppliers").select("supplier_code").eq("id",$("competitionPOYetkazib beruvchi").value).single();if(supplier.error)throw supplier.error;const result=await db.rpc("amazon_place_purchase_order",{p_team_id:activeTeam,p_supplier_code:supplier.data.supplier_code,p_sku:$("competitionPOSku").value.trim(),p_quantity:Number($("competitionPOQuantity").value),p_order_day:null});error=result.error;}else{const result=await db.rpc("competition_create_purchase_order",{p_team_id:activeTeam,p_supplier_id:$("competitionPOYetkazib beruvchi").value,p_sku:$("competitionPOSku").value.trim(),p_item_name:$("competitionPOItemName").value.trim(),p_quantity:Number($("competitionPOQuantity").value)});error=result.error;}if(error)throw error;say("Purchase order placed. Yetkazib beruvchi capacity, MOQ, budget and ETA validated.",true);await loadTeamOperations();}catch(err){say(err.message);}finally{btn.disabled=false;}
  });
  $("competitionProductionForm").addEventListener("submit",async e=>{
   e.preventDefault();const btn=$("competitionProductionForm").querySelector("button");btn.disabled=true;
