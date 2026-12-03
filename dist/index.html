@@ -206,7 +206,7 @@
                           <label for="competitionTaskTitle">Topshiriq nomi</label><input id="competitionTaskTitle" maxlength="140" minlength="3" required placeholder="e.g. Compare supplier quotations">
                           <label for="competitionTaskDescription">Ko‘rsatmalar va kutiladigan natija</label><textarea id="competitionTaskDescription" rows="3" maxlength="2000" placeholder="Describe the task, constraints and expected output"></textarea>
                           <div class="competition-toolbar">
-                            <div><label for="competitionTaskMuhimlik darajasi">Muhimlik darajasi</label><select id="competitionTaskMuhimlik darajasi"><option value="normal">Oddiy</option><option value="high">Yuqori</option><option value="critical">Juda muhim</option><option value="low">Past</option></select></div>
+                            <div><label for="competitionTaskPriority">Muhimlik darajasi</label><select id="competitionTaskPriority"><option value="normal">Oddiy</option><option value="high">Yuqori</option><option value="critical">Juda muhim</option><option value="low">Past</option></select></div>
                             <div><label for="competitionTaskDue">Muddat</label><input id="competitionTaskDue" type="datetime-local"></div>
                           </div>
                           <button class="primary-button" id="competitionTaskButton" type="submit">＋ Topshiriq berish</button>
@@ -260,24 +260,24 @@
                         </div>
                       </div>
           </details>
-          <div class="competition-setup" id="competitionSupplierPanel" hidden>
+          <div class="competition-setup" id="competitionYetkazib beruvchiPanel" hidden>
             <h3>Yetkazib beruvchilarni boshqarish</h3>
-            <div id="competitionSupplierList" class="competition-record-list"></div>
-            <form class="competition-form" id="competitionSupplierTermsForm">
-              <label for="competitionTermsSupplier">Supplier</label><select id="competitionTermsSupplier" required></select>
+            <div id="competitionYetkazib beruvchiList" class="competition-record-list"></div>
+            <form class="competition-form" id="competitionYetkazib beruvchiTermsForm">
+              <label for="competitionTermsYetkazib beruvchi">Yetkazib beruvchi</label><select id="competitionTermsYetkazib beruvchi" required></select>
               <div class="competition-toolbar">
-                <div><label for="competitionTermsLeadTime">Lead time (days)</label><input id="competitionTermsLeadTime" type="number" min="1" max="90" required></div>
+                <div><label for="competitionTermsLeadTime">Yetkazib berish muddati (kun)</label><input id="competitionTermsLeadTime" type="number" min="1" max="90" required></div>
                 <div><label for="competitionTermsUnitCost">Birlik narxi</label><input id="competitionTermsUnitCost" type="number" min="0.01" step="0.01" required></div>
               </div>
               <label for="competitionTermsReliability">Ishonchlilik ko‘rsatkichi (0–100)</label><input id="competitionTermsReliability" type="number" min="0" max="100" step="1" required>
-              <p id="competitionSupplierNegotiationNote" class="form-hint">Negotiation ranges are based on the supplier baseline. Better price, speed and reliability cannot all improve at once.</p>
-              <button class="primary-button" type="submit">Update supplier terms</button>
+              <p id="competitionYetkazib beruvchiNegotiationNote" class="form-hint">Muzokara oralig‘i yetkazib beruvchining boshlang‘ich ko‘rsatkichlariga asoslanadi. Narx, tezlik va ishonchlilikning uchalasini bir vaqtda yaxshilab bo‘lmaydi.</p>
+              <button class="primary-button" type="submit">Yetkazib beruvchi shartlarini yangilash</button>
             </form>
           </div>
           <div class="competition-setup" id="competitionXaridlarPanel" hidden>
             <h3>Xaridlar · create purchase order</h3>
             <form class="competition-form" id="competitionPurchaseOrderForm">
-              <label for="competitionPOSupplier">Supplier</label><select id="competitionPOSupplier" required></select>
+              <label for="competitionPOYetkazib beruvchi">Yetkazib beruvchi</label><select id="competitionPOYetkazib beruvchi" required></select>
               <div class="competition-toolbar">
                 <div><label for="competitionPOSku">SKU</label><input id="competitionPOSku" value="RM-001" maxlength="40" required></div>
                 <div><label for="competitionPOQuantity">Quantity</label><input id="competitionPOQuantity" type="number" min="1" max="100000" value="100" required></div>
@@ -293,10 +293,10 @@
           </div>
           <div class="competition-setup" id="competitionManufacturerPanel" hidden>
             <h3>Ishlab chiqarishni boshqarish</h3>
-            <p class="form-hint">Production consumes one RM-001 raw-material unit and adds one FG-001 finished unit. Conversion cost is charged to company cash.</p>
+            <p class="form-hint">Ishlab chiqarishda bitta RM-001 xomashyo birligi sarflanib, bitta FG-001 tayyor mahsulot birligi olinadi. Qayta ishlash xarajati kompaniya mablag‘idan yechiladi.</p>
             <p id="competitionProductionCapacityNote" class="form-hint">Round capacity will appear here.</p>
             <form class="competition-form" id="competitionProductionForm">
-              <label for="competitionProductionQuantity">Production quantity</label><input id="competitionProductionQuantity" type="number" min="1" max="2000" value="100" required>
+              <label for="competitionProductionQuantity">Ishlab chiqarish miqdori</label><input id="competitionProductionQuantity" type="number" min="1" max="2000" value="100" required>
               <button class="primary-button" type="submit">Ishlab chiqarish bosqichini yakunlash</button>
             </form>
           </div>
@@ -316,7 +316,7 @@
             </form>
           </div>
           <div class="competition-setup" id="competitionTransportPanel" hidden>
-            <h3>Transport · open customer orders</h3>
+            <h3>Transport · ochiq mijoz buyurtmalari</h3>
             <div id="competitionCustomerOrderList" class="competition-record-list"></div>
             <h3>Yuklarni kuzatish</h3><div id="competitionShipmentList" class="competition-record-list"></div>
           </div>
@@ -332,21 +332,21 @@
                       </div>
           </details>
           <div class="competition-setup">
-            <div class="competition-section-head"><h3>Live operational challenges</h3><p>Situations are generated from your team's current stock, supplier, production, order and shipment data.</p></div>
-            <div id="competitionLiveChallenges" class="competition-record-list"><p class="empty-state">Loading live challenges…</p></div>
+            <div class="competition-section-head"><h3>Joriy operatsion muammolar</h3><p>Vaziyatlar jamoangizning joriy zaxiralari, yetkazib beruvchilari, ishlab chiqarishi, buyurtmalari va jo‘natmalari asosida shakllantiriladi.</p></div>
+            <div id="competitionLiveChallenges" class="competition-record-list"><p class="empty-state">Joriy muammolar yuklanmoqda…</p></div>
           </div>
           <div class="competition-setup">
-            <h3>Your assigned tasks</h3>
-            <div id="competitionStudentTasks" class="competition-record-list"><p class="empty-state">No tasks assigned.</p></div>
+            <h3>Sizga biriktirilgan vazifalar</h3>
+            <div id="competitionStudentTasks" class="competition-record-list"><p class="empty-state">Hozircha vazifa biriktirilmagan.</p></div>
           </div>
           <form class="competition-form" id="competitionDecisionForm">
-            <h3>Record an operational decision</h3>
+            <h3>Operatsion qaror kiritish</h3>
             <label for="competitionDecisionDomain">Supply-chain area</label>
             <select id="competitionDecisionDomain"><option value="procurement">Xaridlar</option><option value="inventory">Ombor zaxiralari</option><option value="production">Production</option><option value="transport">Transport</option><option value="customer_service">Customer service</option><option value="finance">Finance</option><option value="risk">Risk management</option><option value="strategy">Strategy</option></select>
-            <label for="competitionDecisionType">Decision / situation</label><input id="competitionDecisionType" maxlength="80" minlength="2" required placeholder="e.g. Supplier selection">
+            <label for="competitionDecisionType">Qaror / vaziyat</label><input id="competitionDecisionType" maxlength="80" minlength="2" required placeholder="e.g. Yetkazib beruvchi selection">
             <label for="competitionDecisionOption">Tanlangan harakat</label><input id="competitionDecisionOption" maxlength="120" minlength="1" required placeholder="e.g. Select supplier B">
-            <label for="competitionDecisionCalculations">Miqdoriy tahlil va taxminlar</label><textarea id="competitionDecisionCalculations" rows="3" minlength="20" maxlength="2000" required placeholder="Show formulas, units, assumptions and calculated results"></textarea>
-            <label for="competitionDecisionRationale">Qaror asoslari va murosali tanlovlar</label><textarea id="competitionDecisionRationale" rows="3" minlength="30" maxlength="2000" required placeholder="Explain why this option is better than the alternatives"></textarea>
+            <label for="competitionDecisionCalculations">Miqdoriy tahlil va taxminlar</label><textarea id="competitionDecisionCalculations" rows="3" minlength="20" maxlength="2000" required placeholder="Formulalar, o‘lchov birliklari, taxminlar va hisoblangan natijalarni ko‘rsating"></textarea>
+            <label for="competitionDecisionRationale">Qaror asoslari va murosali tanlovlar</label><textarea id="competitionDecisionRationale" rows="3" minlength="30" maxlength="2000" required placeholder="Nima uchun bu variant muqobil variantlardan yaxshiroq ekanini tushuntiring"></textarea>
             <label for="competitionDecisionRisk">Xavflar va ularni kamaytirish rejasi</label><textarea id="competitionDecisionRisk" rows="2" minlength="20" maxlength="1000" required placeholder="Identify the main risk, trigger and contingency action"></textarea>
             <label for="competitionDecisionImpact">Kutilayotgan KPI va bo‘limlararo ta’sir</label><textarea id="competitionDecisionImpact" rows="2" minlength="20" maxlength="1000" required placeholder="State expected effect on cost, service, inventory, lead time or other teams"></textarea>
             <button class="primary-button" id="competitionDecisionButton" type="submit">Tahlil qilingan qarorni yuborish</button>
