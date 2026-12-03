@@ -64,7 +64,7 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
   card.append(panel);
  }
  function localDateTimeValue(value){const d=new Date(value);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);}
- function applyYetkazib beruvchiNegotiationBounds(s){
+ function applySupplierNegotiationBounds(s){
   const baseLead=Number(s.base_lead_time_days),baseCost=Number(s.base_unit_cost),baseReliability=Number(s.base_reliability_score);
   const minLead=Math.max(1,Math.floor(baseLead*.7)),maxLead=Math.min(90,Math.ceil(baseLead*1.5));
   const minCost=(baseCost*.8).toFixed(2),maxCost=(baseCost*1.25).toFixed(2);
@@ -72,7 +72,7 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
   $("competitionTermsLeadTime").min=String(minLead);$("competitionTermsLeadTime").max=String(maxLead);
   $("competitionTermsUnitCost").min=minCost;$("competitionTermsUnitCost").max=maxCost;
   $("competitionTermsReliability").min=String(minReliability);$("competitionTermsReliability").max=String(maxReliability);
-  $("competitionYetkazib beruvchiNegotiationNote").textContent="Ruxsat etilgan oraliq: "+minLead+"–"+maxLead+" kun · "+minCost+"–"+maxCost+" xarajat · "+minReliability+"–"+maxReliability+" ishonchlilik. Uchala shartni bir vaqtda yaxshilashga ruxsat berilmaydi.";
+  $("competitionSupplierNegotiationNote").textContent="Ruxsat etilgan oraliq: "+minLead+"–"+maxLead+" kun · "+minCost+"–"+maxCost+" xarajat · "+minReliability+"–"+maxReliability+" ishonchlilik. Uchala shartni bir vaqtda yaxshilashga ruxsat berilmaydi.";
  }
  function addEmpty(host,message){host.replaceChildren(el("p","empty-state",message));}
  function formatSimulationMoney(value){
@@ -842,7 +842,7 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
   for(const r of [metricResult,supplierResult,inventoryResult,poResult,orderResult,shipmentResult,clockResult,taskMetricResult,teamResult,productionResult])if(r.error)throw r.error;
   const canOperate=activeCompetition.status==="active";
   const canPlan=canOperate&&clockResult.data.current_round<clockResult.data.round_limit;
-  for(const id of ["competitionYetkazib beruvchiTermsForm","competitionPurchaseOrderForm","competitionProductionForm","competitionCustomerOrderForm","competitionDecisionForm"]){const form=$(id);const enabled=id==="competitionDecisionForm"?canOperate:canPlan;if(form)form.querySelectorAll("input,select,textarea,button").forEach(control=>control.disabled=!enabled);}
+  for(const id of ["competitionSupplierTermsForm","competitionPurchaseOrderForm","competitionProductionForm","competitionCustomerOrderForm","competitionDecisionForm"]){const form=$(id);const enabled=id==="competitionDecisionForm"?canOperate:canPlan;if(form)form.querySelectorAll("input,select,textarea,button").forEach(control=>control.disabled=!enabled);}
   const producedThisRound=(productionResult.data||[]).filter(x=>x.production_round===clockResult.data.current_round).reduce((sum,x)=>sum+Number(x.produced_quantity),0);
   const remainingProductionCapacity=Math.max(0,Number(teamResult.data.production_capacity_units)-producedThisRound);
   $("competitionCustomerDue").min=localDateTimeValue(clockResult.data.virtual_now);
@@ -952,14 +952,14 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
   ];
   $("competitionLiveMetrics").replaceChildren();
   for(const [label,value] of metricCards){const card=el("div","competition-metric");card.append(el("span","",label),el("strong","",value));$("competitionLiveMetrics").append(card);}
-  $("competitionYetkazib beruvchiList").replaceChildren();
-  if(!suppliers.length)addEmpty($("competitionYetkazib beruvchiList"),"No suppliers registered.");
-  for(const s of suppliers){const row=el("article","competition-task-card");row.append(el("b","",s.name+" · "+s.supplier_code),el("p","",s.lead_time_days+" kun · "+Number(s.unit_cost).toFixed(2)+" per unit · "+s.reliability_score+"% reliability"));$("competitionYetkazib beruvchiList").append(row);}
+  $("competitionSupplierList").replaceChildren();
+  if(!suppliers.length)addEmpty($("competitionSupplierList"),"No suppliers registered.");
+  for(const s of suppliers){const row=el("article","competition-task-card");row.append(el("b","",s.name+" · "+s.supplier_code),el("p","",s.lead_time_days+" kun · "+Number(s.unit_cost).toFixed(2)+" per unit · "+s.reliability_score+"% reliability"));$("competitionSupplierList").append(row);}
   for(const id of ["competitionPOYetkazib beruvchi","competitionTermsYetkazib beruvchi"]){
    $(id).replaceChildren(...suppliers.filter(s=>s.active).map(s=>option(s.name+" · "+s.lead_time_days+"d · "+Number(s.unit_cost).toFixed(2),s.id)));
   }
-  const selectedYetkazib beruvchi=suppliers.find(s=>s.id===$("competitionTermsYetkazib beruvchi").value)||suppliers[0];
-  if(selectedYetkazib beruvchi){$("competitionTermsYetkazib beruvchi").value=selectedYetkazib beruvchi.id;$("competitionTermsLeadTime").value=selectedYetkazib beruvchi.lead_time_days;$("competitionTermsUnitCost").value=selectedYetkazib beruvchi.unit_cost;$("competitionTermsReliability").value=selectedYetkazib beruvchi.reliability_score;applyYetkazib beruvchiNegotiationBounds(selectedYetkazib beruvchi);}
+  const selectedSupplier=suppliers.find(s=>s.id===$("competitionTermsYetkazib beruvchi").value)||suppliers[0];
+  if(selectedSupplier){$("competitionTermsYetkazib beruvchi").value=selectedSupplier.id;$("competitionTermsLeadTime").value=selectedSupplier.lead_time_days;$("competitionTermsUnitCost").value=selectedSupplier.unit_cost;$("competitionTermsReliability").value=selectedSupplier.reliability_score;applySupplierNegotiationBounds(selectedSupplier);}
   $("competitionPurchaseOrderList").replaceChildren();
   const outstandingPOs=pos.filter(p=>["placed","partially_received"].includes(p.status));
   if(!outstandingPOs.length)addEmpty($("competitionPurchaseOrderList"),"No outstanding purchase orders.");
@@ -1011,8 +1011,8 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
    }
    $("competitionShipmentList").append(card);
   }
-  setHidden("competitionYetkazib beruvchiPanel",isAmazonCase()||!["supplier","procurement"].includes(activeRole));
-  setHidden("competitionYetkazib beruvchiTermsForm",isAmazonCase()||activeRole!=="supplier"||!canPlan);
+  setHidden("competitionSupplierPanel",isAmazonCase()||!["supplier","procurement"].includes(activeRole));
+  setHidden("competitionSupplierTermsForm",isAmazonCase()||activeRole!=="supplier"||!canPlan);
   setHidden("competitionProcurementPanel",isAmazonCase()||activeRole!=="procurement");
   setHidden("competitionWarehousePanel",isAmazonCase()||activeRole!=="warehouse");
   setHidden("competitionManufacturerPanel",isAmazonCase()||activeRole!=="manufacturer");
@@ -1124,10 +1124,10 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
 
  $("competitionTermsYetkazib beruvchi").addEventListener("change",async()=>{
   const {data,error}=await db.from("competition_suppliers").select("lead_time_days,unit_cost,reliability_score,base_lead_time_days,base_unit_cost,base_reliability_score").eq("id",$("competitionTermsYetkazib beruvchi").value).single();
-  if(!error&&data){$("competitionTermsLeadTime").value=data.lead_time_days;$("competitionTermsUnitCost").value=data.unit_cost;$("competitionTermsReliability").value=data.reliability_score;applyYetkazib beruvchiNegotiationBounds(data);}
+  if(!error&&data){$("competitionTermsLeadTime").value=data.lead_time_days;$("competitionTermsUnitCost").value=data.unit_cost;$("competitionTermsReliability").value=data.reliability_score;applySupplierNegotiationBounds(data);}
  });
- $("competitionYetkazib beruvchiTermsForm").addEventListener("submit",async e=>{
-  e.preventDefault();const btn=$("competitionYetkazib beruvchiTermsForm").querySelector("button");btn.disabled=true;
+ $("competitionSupplierTermsForm").addEventListener("submit",async e=>{
+  e.preventDefault();const btn=$("competitionSupplierTermsForm").querySelector("button");btn.disabled=true;
   try{const {error}=await db.rpc("competition_update_supplier_terms",{p_supplier_id:$("competitionTermsYetkazib beruvchi").value,p_lead_time_days:Number($("competitionTermsLeadTime").value),p_unit_cost:Number($("competitionTermsUnitCost").value),p_reliability_score:Number($("competitionTermsReliability").value)});if(error)throw error;say("Yetkazib beruvchi terms updated. New purchase orders will use these terms.",true);await loadTeamOperations();}catch(err){say(err.message);}finally{btn.disabled=false;}
  });
  $("competitionPurchaseOrderForm").addEventListener("submit",async e=>{
