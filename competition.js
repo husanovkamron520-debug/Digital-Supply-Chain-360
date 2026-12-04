@@ -576,6 +576,20 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
    extras.append(el("summary","","Qo‘shimcha bo‘limlar"));
   }
   const rolePanelIds=["amazonCasePanel","competitionXaridlarPanel","competitionSupplierPanel","competitionWarehousePanel","competitionManufacturerPanel","competitionCustomerPanel","competitionTransportPanel"];
+  // Keep the student's own operational controls in the primary workspace.
+  // These existing role-validated actions update the shared company simulation.
+  const primaryRolePanel=isAmazonCase()
+   ?$("amazonCasePanel")
+   :({
+     procurement:["competitionXaridlarPanel","competitionSupplierPanel"],
+     supplier:["competitionSupplierPanel"],
+     warehouse:["competitionWarehousePanel"],
+     manufacturer:["competitionManufacturerPanel"],
+     customer:["competitionCustomerPanel"],
+     retailer:["competitionCustomerPanel"],
+     operations:["competitionCustomerPanel"],
+     transport:["competitionTransportPanel"]
+    }[activeRole]||[]).map(id=>$(id)).find(node=>node&&!node.hidden);
   const historyDetails=$("competitionStudentDecisionHistory")?.closest("details");
   const extraNodes=[
    $("competitionAccessNote"),
@@ -589,13 +603,14 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
    panel.querySelector("details.competition-advanced"),
    ...rolePanelIds.map(id=>$(id)),
    historyDetails
-  ].filter((node,index,array)=>node&&node!==extras&&!array.slice(0,index).includes(node));
+  ].filter((node,index,array)=>node&&node!==extras&&node!==primaryRolePanel&&!array.slice(0,index).includes(node));
   for(const node of extraNodes){
    if(node===extras||extras.contains(node))continue;
    extras.append(node);
   }
   panel.insertBefore(taskSection,decisionForm);
   panel.insertBefore(challengeSection,decisionForm);
+  if(primaryRolePanel)panel.insertBefore(primaryRolePanel,decisionForm);
   panel.append(extras);
   const taskHeading=taskSection.querySelector("h3");
   if(taskHeading)taskHeading.textContent="Sizga berilgan vazifa";
