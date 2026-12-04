@@ -725,8 +725,8 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
    if(d.inputs?.risk_mitigation)row.append(el("p","", "Risks & mitigation: "+d.inputs.risk_mitigation));
    if(d.inputs?.expected_impact)row.append(el("p","", "Expected KPI impact: "+d.inputs.expected_impact));
    if(d.ai_grade)appendAiGrade(row,d);
-   row.append(el("small","",d.score===null||d.score===undefined?"AI baholashi kutilmoqda":"AI bahosi: "+Number(d.score).toFixed(1)+"/100 · "+(d.feedback||"")));
-   if(!d.ai_graded_at){
+   row.append(el("small","",d.score===null||d.score===undefined?"AI baholashi kutilmoqda":d.ai_grade?"AI bahosi: "+Number(d.score).toFixed(1)+"/100 · "+(d.feedback||""):"O‘qituvchi bahosi: "+Number(d.score).toFixed(1)+"/100 · "+(d.feedback||"")));
+   if(!d.ai_graded_at&&(d.score===null||d.score===undefined)){
     const retry=el("button","secondary-button","AI orqali baholash");retry.type="button";
     retry.addEventListener("click",()=>requestAiDecisionGrade(d.id,retry));row.append(retry);
    }
