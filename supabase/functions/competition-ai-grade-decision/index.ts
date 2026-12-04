@@ -70,6 +70,9 @@ Deno.serve(async (req) => {
   if (decision.ai_graded_at && decision.ai_grade) {
     return json({ decision_id: decisionId, score: decision.ai_grade.score ?? decision.score, grade: decision.ai_grade, already_graded: true });
   }
+  if (decision.score !== null && decision.score !== undefined) {
+    return json({ error: "This decision already has a manually assigned score." }, 409);
+  }
   const { data: competition, error: competitionError } = await admin.from("competitions")
     .select("status").eq("id", decision.competition_id).maybeSingle();
   if (competitionError) return json({ error: "Could not verify competition status." }, 500);
@@ -80,7 +83,7 @@ Deno.serve(async (req) => {
   const staleBefore = new Date(Date.now() - 5 * 60 * 1000).toISOString();
   const { data: claim, error: claimError } = await admin.from("competition_decisions")
     .update({ ai_grading_started_at: new Date().toISOString() })
-    .eq("id", decisionId).is("ai_graded_at", null)
+    .eq("id", decisionId).is("ai_graded_at", null).is("score", null)
     .or("ai_grading_started_at.is.null,ai_grading_started_at.lt." + staleBefore)
     .select("id").maybeSingle();
   if (claimError) return json({ error: "Could not start AI grading safely." }, 500);
@@ -201,7 +204,7 @@ Deno.serve(async (req) => {
   const { data: saved, error: saveError } = await admin.from("competition_decisions").update({
     ai_grade: savedGrade, ai_graded_at: gradedAt, ai_grading_started_at: null,
     ai_model: selectedModel, score, feedback: summary, evaluated_at: gradedAt,
-  }).eq("id", decisionId).is("ai_graded_at", null).select("id").maybeSingle();
+  }).eq("id", decisionId).is("ai_graded_at", null).is("score", null).select("id").maybeSingle();
   if (saveError || !saved) {
     console.error("Could not save operational decision AI grade", saveError);
     await admin.from("competition_decisions").update({ ai_grading_started_at: null })
