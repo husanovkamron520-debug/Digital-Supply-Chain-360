@@ -608,6 +608,9 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
    .eq("competition_id",activeCompetition.id).eq("student_id",user.id).order("joined_at");
   if(error)throw error;if(!memberships?.length)throw new Error("You are not assigned to a team.");
   activeTeam=memberships[0].team_id;activeRoles=[...new Set(memberships.map(m=>m.operational_role))];activeRole=activeRoles[0];document.body.classList.add("student-competition-mode");
+  const roleDomains={procurement:"procurement",supplier:"procurement",warehouse:"inventory",manufacturer:"production",transport:"transport",customer:"customer_service",retailer:"customer_service",operations:"strategy",finance:"finance",analyst:"risk"};
+  $("competitionDecisionDomain").value=roleDomains[activeRole]||"strategy";
+  $("competitionDecisionType").value="Rol bo‘yicha operatsion qaror";
   const {data:team,error:teamError}=await db.from("competition_teams").select("id,name,company_templates(name,industry,business_model,case_study_note,source_urls)")
    .eq("id",activeTeam).single();
   if(teamError)throw teamError;
