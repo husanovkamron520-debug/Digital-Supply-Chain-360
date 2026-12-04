@@ -20,7 +20,7 @@ const DEFAULT_RUBRIC = { criteria: [
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed." }, 405);
-  const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\\s+/i, "").trim();
+  const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
   if (!token) return json({ error: "Authentication required." }, 401);
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
@@ -28,12 +28,12 @@ Deno.serve(async (req) => {
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const geminiKeys = [
     Deno.env.get("GEMINI_API_KEY"),
-    ...(Deno.env.get("GEMINI_API_KEYS") ?? "").split(/[\\s,;]+/),
+    ...(Deno.env.get("GEMINI_API_KEYS") ?? "").split(/[\s,;]+/),
     Deno.env.get("GEMINI_API_KEY_2"),
     Deno.env.get("GEMINI_API_KEY_3"),
   ].map((key) => key?.trim() ?? "").filter((key, index, all) => key && all.indexOf(key) === index);
   const primaryModel = Deno.env.get("GEMINI_MODEL")?.trim() || "gemini-3.8-flash";
-  const fallbackModels = (Deno.env.get("GEMINI_FALLBACK_MODELS") ?? "").split(/[\\s,;]+/).map((x) => x.trim()).filter(Boolean);
+  const fallbackModels = (Deno.env.get("GEMINI_FALLBACK_MODELS") ?? "").split(/[\s,;]+/).map((x) => x.trim()).filter(Boolean);
   const models = [primaryModel, ...fallbackModels].filter((x, i, all) => all.indexOf(x) === i);
   if (!supabaseUrl || !anonKey || !serviceKey || !geminiKeys.length) {
     return json({ error: "AI baholash xizmati sozlanmagan. Administratorga murojaat qiling." }, 503);
@@ -117,7 +117,7 @@ Deno.serve(async (req) => {
     "Return valid JSON only with fields: criteria (array), summary (string), strengths (array of strings), improvements (array of strings), flags (array of strings).",
     "Each criteria item must contain name, max_points, awarded_points, evidence, feedback. Use exactly the criterion names and max_points from the rubric.",
     "Awarded points must be numeric and between 0 and max_points. Keep feedback specific, constructive and in Uzbek.",
-  ].join("\\n");
+  ].join("\n");
 
   let modelResponse: Response | null = null;
   let selectedModel = primaryModel;
