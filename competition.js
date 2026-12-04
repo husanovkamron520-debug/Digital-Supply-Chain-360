@@ -646,6 +646,45 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
    const steps=el("ol","");
    ["Vaziyat va topshiriq shartini diqqat bilan o‘qing.","Jamoangizning tegishli ma’lumotlari va ko‘rsatkichlarini tekshiring.","Qaroringizni sabab, dalil va kerakli hisob-kitoblar bilan yozing."].forEach(label=>steps.append(el("li","",label)));
    help.append(steps);card.append(help);
+   const taskRole=task.assigned_role||activeRole;
+   const answerGuides={
+    procurement:["Tanlangan yetkazib beruvchi va tanlov sababi","Narx va yetkazish muddatining taqqoslanishi","Zaxira yoki talabga ta’siri va asosiy xavf"],
+    supplier:["Qaysi yetkazib beruvchi bo‘yicha qaror","Miqdor, yetib kelish muddati va majburiyat","SLA xavfi va muqobil reja"],
+    warehouse:["Mahsulot kodi va mavjud qoldiq","Kelishi kutilayotgan buyurtmalar va qabul miqdori","Zaxira xavfi va qabul qilish bo‘yicha qaror"],
+    manufacturer:["Mavjud xomashyo va tayyor mahsulot","Bajarilmagan talab va ishlab chiqarish quvvati","Ishlab chiqarish rejasi va cheklovlar"],
+    transport:["Buyurtma va jo‘natilishi kerak bo‘lgan miqdor","Yetkazish usuli, xarajat va ETA","Kechikish xavfi va mijozga ta’siri"],
+    customer:["Talab miqdori va mahsulot","Kerakli yetkazish sanasi","Mijozga xizmat ko‘rsatish bo‘yicha qaror"],
+    retailer:["Talab, mahsulot va mavjud zaxira","Buyurtma muddati va xizmat darajasi","Tanlangan harakat va uning sababi"],
+    operations:["Asosiy muammo va tegishli KPI","Bo‘limlar o‘rtasidagi bog‘liqlik","Ustuvor qaror, mas’ul va kutilgan natija"],
+    finance:["Pul oqimi va xarajatga ta’sir","Ochiq majburiyatlar va kutilayotgan tushum","Moliyaviy xavf va tavsiya"],
+    analyst:["Ishlatilgan KPI va ma’lumot manbasi","Hisoblash yoki taqqoslash usuli","Xulosa va tavsiya etilgan chora"]
+   };
+   const answerGuide=el("div","competition-student-task-help");
+   answerGuide.append(el("strong","","Javobingizda nimalar bo‘lishi kerak?"));
+   const answerPoints=el("ul","");
+   (answerGuides[taskRole]||["Qabul qilgan qaroringiz","Qaroringizni tasdiqlovchi ma’lumot yoki hisob-kitob","Xavf va kutilayotgan natija"]).forEach(label=>answerPoints.append(el("li","",label)));
+   answerGuide.append(answerPoints);card.append(answerGuide);
+   const rolePanelIds=isAmazonCase()?["amazonCasePanel"]:( {
+    procurement:["competitionXaridlarPanel","competitionSupplierPanel"],
+    supplier:["competitionSupplierPanel"],
+    warehouse:["competitionWarehousePanel"],
+    manufacturer:["competitionManufacturerPanel"],
+    customer:["competitionCustomerPanel"],
+    retailer:["competitionCustomerPanel"],
+    operations:["competitionCustomerPanel"],
+    transport:["competitionTransportPanel"]
+   }[taskRole]||[]);
+   const taskDataPanel=rolePanelIds.map(id=>$(id)).find(node=>node&&!node.hidden);
+   if(taskDataPanel){
+    const dataButton=el("button","secondary-button","Kerakli ma’lumotlarni ochish");
+    dataButton.type="button";
+    dataButton.addEventListener("click",()=>{
+     taskDataPanel.scrollIntoView({behavior:"smooth",block:"start"});
+     taskDataPanel.setAttribute("tabindex","-1");
+     taskDataPanel.focus({preventScroll:true});
+    });
+    card.append(dataButton);
+   }
    if(task.review_note)card.append(el("p","competition-review-note","O‘qituvchi izohi: "+task.review_note));
    appendAiGrade(card,task);
    if(["pending","in_progress","rejected"].includes(task.status)&&activeCompetition.status==="active"){
