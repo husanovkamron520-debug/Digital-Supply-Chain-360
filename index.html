@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=20261204-student-flow-4">
+  <link rel="stylesheet" href="./styles.css?v=20261204-student-simple-ai-1">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"}}
@@ -17,7 +17,7 @@
   <script type="module" src="./app.js?v=20261119-clean-home-1"></script>
   <script type="module" src="./auth.js?v=20261119-profile-null-2"></script>
   <script type="module" src="./classroom.js"></script>
-  <script type="module" src="./competition.js?v=20261204-student-flow-4"></script>
+  <script type="module" src="./competition.js?v=20261204-student-simple-ai-1"></script>
   <script type="module" src="./warehouse-3d.js?v=20261119-warehouse-real-ops-1"></script>
   <script type="module" src="./localization.js"></script>
 </head>
@@ -339,17 +339,17 @@
             <h3>Sizga biriktirilgan vazifalar</h3>
             <div id="competitionStudentTasks" class="competition-record-list"><p class="empty-state">Hozircha vazifa biriktirilmagan.</p></div>
           </div>
-          <form class="competition-form" id="competitionDecisionForm">
-            <h3>Operatsion qaror kiritish</h3>
-            <label for="competitionDecisionDomain">Supply-chain area</label>
-            <select id="competitionDecisionDomain"><option value="procurement">Xaridlar</option><option value="inventory">Ombor zaxiralari</option><option value="production">Ishlab chiqarish</option><option value="transport">Transport</option><option value="customer_service">Mijozlarga xizmat</option><option value="finance">Moliya</option><option value="risk">Xavflarni boshqarish</option><option value="strategy">Strategiya</option></select>
-            <label for="competitionDecisionType">Qaror / vaziyat</label><input id="competitionDecisionType" maxlength="80" minlength="2" required placeholder="Masalan: yetkazib beruvchini tanlash">
-            <label for="competitionDecisionOption">Tanlangan harakat</label><input id="competitionDecisionOption" maxlength="120" minlength="1" required placeholder="Masalan: B yetkazib beruvchini tanlang">
-            <label for="competitionDecisionCalculations">Miqdoriy tahlil va taxminlar</label><textarea id="competitionDecisionCalculations" rows="3" minlength="20" maxlength="2000" required placeholder="Formulalar, o‘lchov birliklari, taxminlar va hisoblangan natijalarni ko‘rsating"></textarea>
-            <label for="competitionDecisionRationale">Qaror asoslari va murosali tanlovlar</label><textarea id="competitionDecisionRationale" rows="3" minlength="30" maxlength="2000" required placeholder="Nima uchun bu variant muqobil variantlardan yaxshiroq ekanini tushuntiring"></textarea>
-            <label for="competitionDecisionRisk">Xavflar va ularni kamaytirish rejasi</label><textarea id="competitionDecisionRisk" rows="2" minlength="20" maxlength="1000" required placeholder="Asosiy xavf, uni yuzaga keltiruvchi omil va zaxira choralarini ko‘rsating"></textarea>
-            <label for="competitionDecisionImpact">Kutilayotgan KPI va bo‘limlararo ta’sir</label><textarea id="competitionDecisionImpact" rows="2" minlength="20" maxlength="1000" required placeholder="Xarajat, xizmat darajasi, zaxira, yetkazib berish muddati yoki boshqa jamoalarga kutilayotgan ta’sirni yozing"></textarea>
-            <button class="primary-button" id="competitionDecisionButton" type="submit">Tahlil qilingan qarorni yuborish</button>
+          <form class="competition-form student-decision-form" id="competitionDecisionForm">
+            <h3>Qaroringizni yuboring</h3>
+            <p class="form-hint">Muammoni tanlang, qaroringizni qisqa va aniq yozing. AI javobingizni avtomatik baholaydi.</p>
+            <select id="competitionDecisionDomain" hidden aria-hidden="true"><option value="procurement">Xaridlar</option><option value="inventory">Ombor zaxiralari</option><option value="production">Ishlab chiqarish</option><option value="transport">Transport</option><option value="customer_service">Mijozlarga xizmat</option><option value="finance">Moliya</option><option value="risk">Xavflarni boshqarish</option><option value="strategy">Strategiya</option></select>
+            <input id="competitionDecisionType" type="hidden" value="Rol bo‘yicha operatsion qaror">
+            <label for="competitionDecisionOption">Qisqa qaroringiz</label>
+            <input id="competitionDecisionOption" maxlength="120" minlength="1" required placeholder="Masalan: Regional Supplier bilan ishlash">
+            <label for="competitionDecisionRationale">Javobingiz</label>
+            <textarea id="competitionDecisionRationale" rows="6" minlength="20" maxlength="2000" required placeholder="1. Qaysi raqamlarga tayandingiz? 2. Nega shu qarorni tanladingiz? 3. Qanday xavf bor va uni qanday kamaytirasiz? 4. Natijada qaysi KPI yaxshilanadi?"></textarea>
+            <p class="form-hint">Bitta matn yetarli. Hisob-kitob, tanlov sababi, xavf va kutilayotgan natijani yozing. AI 100 ballik mezon bo‘yicha tekshiradi.</p>
+            <button class="primary-button" id="competitionDecisionButton" type="submit">AI ga yuborish va baholash</button>
           </form>
           <details class="competition-advanced">
             <summary>Qarorlaringiz tarixi</summary>
