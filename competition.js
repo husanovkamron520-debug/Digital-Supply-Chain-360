@@ -524,6 +524,56 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
     :"Supermarket: "+studentRows.length+" talaba uchun "+recommendedTeamCount+" jamoa tavsiya etiladi ("+teamPlan+"). Har bir jamoada 6 asosiy rol bo‘ladi; takrorlangan rollar ham alohida topshiriq oladi.");
  }
 
+ function organizeStudentMobileWorkspace(){
+  const panel=$("competitionStudentPanel");
+  if(!panel)return;
+  const summary=panel.querySelector(".competition-student-summary");
+  const taskHost=$("competitionStudentTasks");
+  const challengeHost=$("competitionLiveChallenges");
+  const taskSection=taskHost?.closest(".competition-setup");
+  const challengeSection=challengeHost?.closest(".competition-setup");
+  if(!summary||!taskSection||!challengeSection)return;
+
+  taskSection.id="studentTasksSection";
+  challengeSection.id="studentChallengesSection";
+  const companyDetails=panel.querySelector("details.competition-advanced");
+  if(companyDetails)companyDetails.id="studentCompanyDetails";
+
+  let nav=$("studentQuickNav");
+  if(!nav){
+    nav=el("nav","competition-student-quicknav");
+    nav.id="studentQuickNav";
+    nav.setAttribute("aria-label","Ishtirokchi uchun tezkor bo‘limlar");
+  }
+  nav.replaceChildren();
+  const targets=[
+    ["Vazifalar",taskSection],
+    ["Joriy muammolar",challengeSection],
+    ["Kompaniya ma’lumotlari",companyDetails]
+  ];
+  const actionPanels=["competitionSupplierPanel","competitionXaridlarPanel","competitionWarehousePanel","competitionManufacturerPanel","competitionCustomerPanel","competitionTransportPanel"];
+  const activeAction=actionPanels.map(id=>$(id)).find(node=>node&&!node.hidden);
+  if(activeAction)targets.push(["Amallarim",activeAction]);
+  for(const [label,target] of targets){
+    if(!target)continue;
+    const button=el("button","",label);
+    button.type="button";
+    button.addEventListener("click",()=>{
+      target.scrollIntoView({behavior:"smooth",block:"start"});
+      target.setAttribute("tabindex","-1");
+      target.focus({preventScroll:true});
+    });
+    nav.append(button);
+  }
+  panel.insertBefore(nav,summary.nextSibling);
+  panel.insertBefore(taskSection,nav.nextSibling);
+  panel.insertBefore(challengeSection,taskSection.nextSibling);
+  const taskHeading=taskSection.querySelector("h3");
+  if(taskHeading)taskHeading.textContent="Sizga biriktirilgan vazifalar";
+  const challengeHeading=challengeSection.querySelector("h3");
+  if(challengeHeading)challengeHeading.textContent="Jamoangizdagi joriy muammolar";
+}
+
  async function renderStudentCompetition(){
   const {data:memberships,error}=await db.from("competition_team_members").select("team_id,operational_role")
    .eq("competition_id",activeCompetition.id).eq("student_id",user.id).order("joined_at");
@@ -542,37 +592,54 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
   if(taskError)throw taskError;
   const myTasks=(tasks||[]).filter(t=>(!t.assigned_to||t.assigned_to===user.id)&&(!t.assigned_role||activeRoles.includes(t.assigned_role)));
   $("competitionStudentTasks").replaceChildren();
-  if(!myTasks.length)addEmpty($("competitionStudentTasks"),"No tasks have been assigned to your role yet.");
+  if(!myTasks.length)addEmpty($("competitionStudentTasks"),"Hozircha sizga vazifa biriktirilmagan. O‘qituvchingiz topshiriq bergach, shu yerda ko‘rinadi.");
   for(const task of myTasks){
-   const card=el("article","competition-task-card");
-   card.append(el("b","",task.title),el("p","competition-task-description",task.description),el("small","",statusLabel(task.status)+(task.due_round?" · Due round "+task.due_round:"")+(task.due_at?" · Due "+new Date(task.due_at).toLocaleString():"")+(task.due_round&&task.submitted_round>task.due_round?" · LATE":"")));
-   if(task.review_note)card.append(el("p","competition-review-note",task.review_note));
+   const card=el("article","competition-task-card competition-student-task-card");
+   const head=el("div","competition-student-task-head");
+   head.append(el("b","",task.title));
+   const meta=el("div","competition-student-task-meta");
+   meta.append(el("span","", "Holat: "+statusLabel(task.status)));
+   if(task.assigned_role)meta.append(el("span","", "Rol: "+statusLabel(task.assigned_role)));
+   if(task.due_round)meta.append(el("span","", "Muddat: "+task.due_round+"-raund"));
+   if(task.due_at)meta.append(el("span","", "Oxirgi muddat: "+new Date(task.due_at).toLocaleString("uz-UZ")));
+   if(task.due_round&&task.submitted_round>task.due_round)meta.append(el("span","task-late","Muddat o‘tgan"));
+   head.append(meta);card.append(head);
+   const instruction=el("div","competition-student-task-instruction");
+   instruction.append(el("strong","","Topshiriq sharti"),el("p","competition-task-description",task.description||"Topshiriq bo‘yicha ko‘rsatma berilmagan. O‘qituvchingizdan aniqlashtiring."));
+   card.append(instruction);
+   const help=el("div","competition-student-task-help");
+   help.append(el("strong","","Qanday bajarish kerak?"));
+   const steps=el("ol","");
+   ["Vaziyat va topshiriq shartini diqqat bilan o‘qing.","Jamoangizning tegishli ma’lumotlari va ko‘rsatkichlarini tekshiring.","Qaroringizni sabab, dalil va kerakli hisob-kitoblar bilan yozing."].forEach(label=>steps.append(el("li","",label)));
+   help.append(steps);card.append(help);
+   if(task.review_note)card.append(el("p","competition-review-note","O‘qituvchi izohi: "+task.review_note));
    appendAiGrade(card,task);
    if(["pending","in_progress","rejected"].includes(task.status)&&activeCompetition.status==="active"){
      const form=el("form","competition-submit-form");
-     const answer=el("textarea","");answer.rows=3;answer.maxLength=10000;answer.placeholder="Describe your work, calculations and evidence…";answer.required=true;
+     const answer=el("textarea","");answer.rows=4;answer.maxLength=10000;answer.placeholder="Javobingizni shu yerga yozing. Qaroringiz, sababi va kerakli hisob-kitoblarni kiriting…";answer.required=true;answer.setAttribute("aria-label","Topshiriq javobi");
      const draftKey="supplychain14:task-draft:"+user.id+":"+task.id;
      try{const savedDraft=localStorage.getItem(draftKey);if(savedDraft!==null)answer.value=savedDraft;}catch(_){}
      answer.addEventListener("input",()=>{try{localStorage.setItem(draftKey,answer.value);}catch(_){}});
-     const btn=el("button","primary-button","Submit task");btn.type="submit";
-     form.append(answer,btn);
+     const btn=el("button","primary-button","Javobni yuborish");btn.type="submit";
+     form.append(el("label","competition-answer-label","Javobingiz"),answer,btn);
      form.addEventListener("submit",async e=>{
       e.preventDefault();btn.disabled=true;
       const response=answer.value.trim();
       if(!response){say("Javobni kiriting.");btn.disabled=false;return;}
-      if(!navigator.onLine){say("Internet yo‘q. Javob ushbu qurilmada saqlandi; internet qaytgach Submit tugmasini bosing.");btn.disabled=false;return;}
+      if(!navigator.onLine){say("Internet yo‘q. Javob ushbu qurilmada saqlandi; internet qaytgach qayta yuboring.");btn.disabled=false;return;}
       try{
        const {error}=await db.rpc("submit_competition_task",{p_task_id:task.id,p_submission:{response,role:task.assigned_role||activeRole,submitted_at:new Date().toISOString()}});
        if(error)throw error;
        try{localStorage.removeItem(draftKey);}catch(_){}
-       say("Javob yuborildi. AI baholashi boshlanmoqda…",true);await loadCompetition();await requestAiGrade(task.id,null);
+       say("Javob yuborildi. Baholash jarayoni boshlandi…",true);await loadCompetition();await requestAiGrade(task.id,null);
       }catch(err){say("Yuborish amalga oshmadi. Javob saqlandi; qayta urinib ko‘ring. "+(err.message||""));btn.disabled=false;}
      });
      card.append(form);
    }else if(task.submission){
-    card.append(el("pre","competition-submission",JSON.stringify(task.submission,null,2)));
+    const submitted=typeof task.submission==="string"?task.submission:(task.submission.response||JSON.stringify(task.submission,null,2));
+    card.append(el("strong","competition-answer-label","Yuborilgan javob"),el("pre","competition-submission",submitted));
     if(task.status==="submitted"&&!task.ai_graded_at){
-     const gradeBtn=el("button","secondary-button","🤖 AI orqali baholash");gradeBtn.type="button";
+     const gradeBtn=el("button","secondary-button","AI orqali baholash");gradeBtn.type="button";
      gradeBtn.addEventListener("click",()=>requestAiGrade(task.id,gradeBtn));
      card.append(gradeBtn);
     }
@@ -583,7 +650,7 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
    .eq("competition_id",activeCompetition.id).eq("student_id",user.id).order("created_at",{ascending:false});
   if(decisionError)throw decisionError;
   $("competitionStudentDecisionHistory").replaceChildren();
-  if(!decisions?.length)addEmpty($("competitionStudentDecisionHistory"),"Your decision history will appear here.");
+  if(!decisions?.length)addEmpty($("competitionStudentDecisionHistory"),"Yuborgan qarorlaringiz tarixi shu yerda ko‘rinadi.");
   for(const d of decisions||[]){
    const row=el("article","competition-decision-card");
    row.append(el("b","",statusLabel(d.domain)+" · "+d.selected_option),el("p","",d.rationale));
@@ -595,6 +662,7 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
   }
   await loadTeamOperations();
   await loadPublicCompetitionResults();
+  organizeStudentMobileWorkspace();
   setHidden("competitionDecisionForm",activeCompetition.status!=="active");
  }
 
