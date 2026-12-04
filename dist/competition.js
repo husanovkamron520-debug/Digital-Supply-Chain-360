@@ -8,7 +8,7 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
  const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
  const option=(label,value)=>{const n=el("option","",label);n.value=value;return n;};
  const roles=["procurement","manufacturer","warehouse","transport","operations","supplier","retailer","customer","finance","analyst"];
- let user=null,isTeacher=false,classrooms=[],templates=[],activeClassId=null,activeCompetition=null,activeTeam=null,activeRole=null,activeRoles=[],amazonRoundTimerInterval=null;
+ let user=null,isTeacher=false,classrooms=[],templates=[],activeClassId=null,activeCompetition=null,activeTeam=null,activeRole=null,activeRoles=[],amazonRoundTimerInterval=null,activeDecisionChallenge=null;
 
  function say(message,success=false){$("competitionMessage").textContent=message;$("competitionMessage").classList.toggle("success",success);}
  function statusLabel(value){const labels={procurement:"XARIDLAR BO‘YICHA MUTAXASSIS",supplier:"YETKAZIB BERUVCHI",manufacturer:"ISHLAB CHIQARISH MENEJERI",warehouse:"OMBOR MENEJERI",transport:"TRANSPORT MENEJERI",operations:"OPERATSIYALAR MENEJERI",retailer:"DO‘KON VA TALAB MENEJERI",customer:"MIJOZ",finance:"MOLIYA MUTAXASSISI",analyst:"TAHLILCHI"};return labels[value]||String(value||"").replaceAll("_"," ").toUpperCase();}
@@ -33,6 +33,26 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
     say("Bu topshiriq allaqachon baholanmoqda yoki baholab bo‘lingan. Natijani yangilab tekshiring.");
    }else{
     say("AI baholash amalga oshmadi. Javobingiz saqlangan; qayta urinish mumkin. "+(err?.message||"Noma’lum xatolik"));
+   }
+   if(button)button.disabled=false;
+  }
+ }
+ async function requestAiDecisionGrade(decisionId,button){
+  if(button)button.disabled=true;
+  try{
+   const {data,error}=await db.functions.invoke("competition-ai-grade-decision",{body:{decision_id:decisionId}});
+   if(error)throw error;
+   if(data?.error)throw new Error(data.error);
+   if(!Number.isFinite(Number(data?.score)))throw new Error("AI baholash natijasi noto‘g‘ri formatda qaytdi.");
+   say("AI bahosi: "+Number(data.score).toFixed(1)+"/100. Natija reytingga qo‘shildi.",true);
+   await loadCompetition();
+  }catch(err){
+   const status=Number(err?.context?.status||err?.status||0);
+   if(status===409){
+    try{await loadCompetition();}catch(_){}
+    say("AI baholash allaqachon davom etmoqda. Biroz kutib, yangilang.");
+   }else{
+    say("Qaroringiz saqlandi, ammo AI baholash vaqtincha ishlamadi. Qarorlar tarixidan qayta urinishingiz mumkin. "+(err?.message||""));
    }
    if(button)button.disabled=false;
   }
@@ -154,10 +174,12 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
    if(challenge.evidence)card.append(el("small","",challenge.evidence));
    const btn=el("button","secondary-button","Qarorda qo‘llash");btn.type="button";
    btn.addEventListener("click",()=>{
+    activeDecisionChallenge=challenge;
     $("competitionDecisionDomain").value=challenge.domain;
     $("competitionDecisionType").value=challenge.title.slice(0,80);
-    $("competitionDecisionRationale").placeholder="Ushbu joriy muammoni hal qiling: "+challenge.prompt;
-    say("Joriy muammo qaror shakliga qo‘shildi.",true);
+    $("competitionDecisionOption").value=challenge.title.slice(0,120);
+    $("competitionDecisionRationale").placeholder="Qaroringizni yozing. Muammodagi raqamlardan foydalaning, tanlov sababini, xavfni va kutilayotgan natijani tushuntiring.";
+    say("Muammo tanlandi. Endi bitta javob yozing.",true);
     $("competitionDecisionForm").scrollIntoView({behavior:"smooth",block:"start"});
    });
    card.append(btn);host.append(card);
@@ -241,7 +263,7 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
    db.from("competition_teams").select("id,name,company_template_id,company_templates(name,industry,business_model,case_study_note,source_urls)").eq("competition_id",activeCompetition.id).order("created_at"),
    db.from("classroom_members").select("student_id,profiles(full_name)").eq("classroom_id",activeClassId).order("joined_at"),
    db.from("competition_tasks").select("id,team_id,title,description,assigned_role,assigned_to,status,due_at,due_round,submitted_round,submission,review_note,score,feedback,ai_grade,ai_graded_at,ai_model").eq("competition_id",activeCompetition.id).order("created_at",{ascending:false}),
-   db.from("competition_decisions").select("id,team_id,student_id,domain,decision_type,selected_option,rationale,inputs,score,feedback,created_at,profiles!competition_decisions_student_id_fkey(full_name)").eq("competition_id",activeCompetition.id).order("created_at",{ascending:false}),
+   db.from("competition_decisions").select("id,team_id,student_id,domain,decision_type,selected_option,rationale,inputs,score,feedback,ai_grade,ai_graded_at,ai_model,created_at,profiles!competition_decisions_student_id_fkey(full_name)").eq("competition_id",activeCompetition.id).order("created_at",{ascending:false}),
    db.from("competition_team_members").select("team_id,student_id,operational_role,profiles(full_name)").eq("competition_id",activeCompetition.id)
   ]);
   for(const e of [teamError,studentError,taskError,decisionError,memberError])if(e)throw e;
@@ -369,8 +391,21 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
    if(d.inputs?.calculations)card.append(el("p","", "Calculations: "+d.inputs.calculations));
    if(d.inputs?.risk_mitigation)card.append(el("p","", "Risks & mitigation: "+d.inputs.risk_mitigation));
    if(d.inputs?.expected_impact)card.append(el("p","", "Expected KPI impact: "+d.inputs.expected_impact));
-   if(d.score!==null)card.append(el("strong","",d.score+"/100 · "+(d.feedback||"Evaluated")));
-   else{
+   if(d.ai_grade)appendAiGrade(card,d);
+   if(d.score!==null&&d.score!==undefined){
+    card.append(el("strong","","AI / yakuniy baho: "+Number(d.score).toFixed(1)+"/100 · "+(d.feedback||"")));
+    const override=el("form","competition-review");
+    const score=el("input","");score.type="number";score.min="0";score.max="100";score.step="0.01";score.required=true;score.value=String(d.score);
+    const feedback=el("textarea","");feedback.rows=2;feedback.maxLength=2000;feedback.value=d.feedback||"";feedback.placeholder="O‘qituvchi izohi yoki tuzatish sababi";
+    const save=el("button","secondary-button","Bahoni yangilash");save.type="submit";
+    override.append(el("label","","Yakuniy ball / 100"),score,feedback,save);
+    override.addEventListener("submit",async e=>{
+     e.preventDefault();save.disabled=true;
+     try{const {error}=await db.rpc("evaluate_competition_decision",{p_decision_id:d.id,p_score:Number(score.value),p_feedback:feedback.value.trim()});if(error)throw error;say("Decision score updated by teacher.",true);await loadCompetition();}
+     catch(err){say(err.message);save.disabled=false;}
+    });
+    card.append(override);
+   }else{
     const form=el("form","competition-rubric-form");
     const criteria=[["Hisob-kitob aniqligi",30],["Amalga oshirish imkoniyati",25],["Xarajat / xizmat / xavf muvozanati",20],["Bo‘limlararo ta’sir",15],["Dalillar va aniqlik",10]];
     const scoreInputs=[];
@@ -528,59 +563,54 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
   const panel=$("competitionStudentPanel");
   if(!panel)return;
   const summary=panel.querySelector(".competition-student-summary");
-  const taskHost=$("competitionStudentTasks");
-  const challengeHost=$("competitionLiveChallenges");
-  const taskSection=taskHost?.closest(".competition-setup");
-  const challengeSection=challengeHost?.closest(".competition-setup");
-  if(!summary||!taskSection||!challengeSection)return;
+  const taskSection=$("competitionStudentTasks")?.closest(".competition-setup");
+  const challengeSection=$("competitionLiveChallenges")?.closest(".competition-setup");
+  const decisionForm=$("competitionDecisionForm");
+  if(!summary||!taskSection||!challengeSection||!decisionForm)return;
   taskSection.id="studentTasksSection";
   challengeSection.id="studentChallengesSection";
-  const companyDetails=panel.querySelector("details.competition-advanced");
-  if(companyDetails)companyDetails.id="studentCompanyDetails";
-  const rolePanels={
-    procurement:["competitionXaridlarPanel","competitionSupplierPanel"],
-    supplier:["competitionSupplierPanel"],warehouse:["competitionWarehousePanel"],
-    manufacturer:["competitionManufacturerPanel"],customer:["competitionCustomerPanel"],
-    retailer:["competitionCustomerPanel"],operations:["competitionCustomerPanel"],
-    transport:["competitionTransportPanel"]
-  };
-  const dataPanel=isAmazonCase()?$("amazonCasePanel"):
-    (rolePanels[activeRole]||[]).map(id=>$(id)).find(node=>node&&!node.hidden);
-  const dataTarget=dataPanel||companyDetails;
-  let nav=$("studentQuickNav");
-  if(!nav){
-    nav=el("nav","competition-student-quicknav");
-    nav.id="studentQuickNav";
-    nav.setAttribute("aria-label","Asosiy ish bo‘limlari");
+  let extras=$("studentMoreSections");
+  if(!extras){
+   extras=el("details","competition-advanced");
+   extras.id="studentMoreSections";
+   extras.append(el("summary","","Qo‘shimcha bo‘limlar"));
   }
-  nav.replaceChildren();
-  const targets=[
-    ["Vazifalar",taskSection],["Muammolar",challengeSection],
-    [dataPanel?"Mening bo‘limim":"Kompaniya ma’lumoti",dataTarget]
-  ];
-  for(const [label,target] of targets){
-    if(!target)continue;
-    const button=el("button","",label);button.type="button";
-    button.addEventListener("click",()=>{
-      if(target.tagName==="DETAILS")target.open=true;
-      target.scrollIntoView({behavior:"smooth",block:"start"});
-      target.setAttribute("tabindex","-1");target.focus({preventScroll:true});
-    });
-    nav.append(button);
+  const rolePanelIds=["amazonCasePanel","competitionXaridlarPanel","competitionSupplierPanel","competitionWarehousePanel","competitionManufacturerPanel","competitionCustomerPanel","competitionTransportPanel"];
+  const historyDetails=$("competitionStudentDecisionHistory")?.closest("details");
+  const extraNodes=[
+   $("competitionAccessNote"),
+   panel.parentElement.querySelector(".telegram-link-card"),
+   panel.parentElement.querySelector(".competition-toolbar"),
+   $("competitionRefreshButton"),
+   panel.parentElement.querySelector(".warehouse3d-entry"),
+   panel.parentElement.querySelector(".competition-current"),
+   $("competitionList"),
+   $("competitionWorkspaceEmpty"),
+   panel.querySelector("details.competition-advanced"),
+   ...rolePanelIds.map(id=>$(id)),
+   historyDetails
+  ].filter((node,index,array)=>node&&node!==extras&&!array.slice(0,index).includes(node));
+  for(const node of extraNodes){
+   if(node===extras||extras.contains(node))continue;
+   extras.append(node);
   }
-  panel.insertBefore(nav,summary.nextSibling);
-  panel.insertBefore(taskSection,nav.nextSibling);
-  panel.insertBefore(challengeSection,taskSection.nextSibling);
+  panel.insertBefore(taskSection,decisionForm);
+  panel.insertBefore(challengeSection,decisionForm);
+  panel.append(extras);
   const taskHeading=taskSection.querySelector("h3");
-  if(taskHeading)taskHeading.textContent="Sizga biriktirilgan vazifalar";
+  if(taskHeading)taskHeading.textContent="Sizga berilgan vazifa";
   const challengeHeading=challengeSection.querySelector("h3");
-  if(challengeHeading)challengeHeading.textContent="Jamoangizdagi joriy muammolar";
-}
+  if(challengeHeading)challengeHeading.textContent="Jamoangizdagi muammo";
+  document.body.classList.add("student-competition-mode");
+ }
  async function renderStudentCompetition(){
   const {data:memberships,error}=await db.from("competition_team_members").select("team_id,operational_role")
    .eq("competition_id",activeCompetition.id).eq("student_id",user.id).order("joined_at");
   if(error)throw error;if(!memberships?.length)throw new Error("You are not assigned to a team.");
-  activeTeam=memberships[0].team_id;activeRoles=[...new Set(memberships.map(m=>m.operational_role))];activeRole=activeRoles[0];
+  activeTeam=memberships[0].team_id;activeRoles=[...new Set(memberships.map(m=>m.operational_role))];activeRole=activeRoles[0];document.body.classList.add("student-competition-mode");
+  const roleDomains={procurement:"procurement",supplier:"procurement",warehouse:"inventory",manufacturer:"production",transport:"transport",customer:"customer_service",retailer:"customer_service",operations:"strategy",finance:"finance",analyst:"risk"};
+  $("competitionDecisionDomain").value=roleDomains[activeRole]||"strategy";
+  $("competitionDecisionType").value="Rol bo‘yicha operatsion qaror";
   const {data:team,error:teamError}=await db.from("competition_teams").select("id,name,company_templates(name,industry,business_model,case_study_note,source_urls)")
    .eq("id",activeTeam).single();
   if(teamError)throw teamError;
@@ -683,7 +713,7 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
    }
    $("competitionStudentTasks").append(card);
   }
-  const {data:decisions,error:decisionError}=await db.from("competition_decisions").select("domain,selected_option,rationale,inputs,score,feedback,created_at")
+  const {data:decisions,error:decisionError}=await db.from("competition_decisions").select("id,domain,selected_option,rationale,inputs,score,feedback,ai_grade,ai_graded_at,ai_model,created_at")
    .eq("competition_id",activeCompetition.id).eq("student_id",user.id).order("created_at",{ascending:false});
   if(decisionError)throw decisionError;
   $("competitionStudentDecisionHistory").replaceChildren();
@@ -694,7 +724,12 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
    if(d.inputs?.calculations)row.append(el("p","", "Calculations: "+d.inputs.calculations));
    if(d.inputs?.risk_mitigation)row.append(el("p","", "Risks & mitigation: "+d.inputs.risk_mitigation));
    if(d.inputs?.expected_impact)row.append(el("p","", "Expected KPI impact: "+d.inputs.expected_impact));
-   row.append(el("small","",d.score===null?"Awaiting evaluation":"Score "+d.score+"/100 · "+(d.feedback||"")));
+   if(d.ai_grade)appendAiGrade(row,d);
+   row.append(el("small","",d.score===null||d.score===undefined?"AI baholashi kutilmoqda":d.ai_grade?"AI bahosi: "+Number(d.score).toFixed(1)+"/100 · "+(d.feedback||""):"O‘qituvchi bahosi: "+Number(d.score).toFixed(1)+"/100 · "+(d.feedback||"")));
+   if(!d.ai_graded_at&&(d.score===null||d.score===undefined)){
+    const retry=el("button","secondary-button","AI orqali baholash");retry.type="button";
+    retry.addEventListener("click",()=>requestAiDecisionGrade(d.id,retry));row.append(retry);
+   }
    $("competitionStudentDecisionHistory").append(row);
   }
   await loadTeamOperations();
@@ -1166,7 +1201,8 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
  }
 
  async function initialize(session){
-  if(!session?.user){root.hidden=true;return;}
+  if(!session?.user){root.hidden=true;document.body.classList.remove("student-competition-mode");return;}
+  document.body.classList.remove("student-competition-mode");
   user=session.user;
   try{
    const {data:profile,error}=await db.from("profiles").select("platform_role").eq("id",user.id).single();if(error)throw error;
@@ -1261,8 +1297,10 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
  });
  $("competitionDecisionForm").addEventListener("submit",async e=>{
   e.preventDefault();const btn=$("competitionDecisionButton");btn.disabled=true;
-  try{const {error}=await db.rpc("record_competition_decision",{p_competition_id:activeCompetition.id,p_team_id:activeTeam,p_domain:$("competitionDecisionDomain").value,p_decision_type:$("competitionDecisionType").value.trim(),p_selected_option:$("competitionDecisionOption").value.trim(),p_rationale:$("competitionDecisionRationale").value.trim(),p_inputs:{role:activeRole,calculations:$("competitionDecisionCalculations").value.trim(),risk_mitigation:$("competitionDecisionRisk").value.trim(),expected_impact:$("competitionDecisionImpact").value.trim()}});if(error)throw error;
-   $("competitionDecisionForm").reset();say("Your decision was recorded.",true);await loadCompetition();
+  try{const {data,error}=await db.rpc("record_competition_decision",{p_competition_id:activeCompetition.id,p_team_id:activeTeam,p_domain:$("competitionDecisionDomain").value,p_decision_type:$("competitionDecisionType").value.trim(),p_selected_option:$("competitionDecisionOption").value.trim(),p_rationale:$("competitionDecisionRationale").value.trim(),p_inputs:{role:activeRole,challenge:activeDecisionChallenge?{title:activeDecisionChallenge.title,prompt:activeDecisionChallenge.prompt,evidence:activeDecisionChallenge.evidence}:null}});if(error)throw error;
+   const decisionId=data;
+   $("competitionDecisionForm").reset();activeDecisionChallenge=null;say("Qaror saqlandi. AI hozir baholayapti…",true);
+   await requestAiDecisionGrade(decisionId,null);
   }catch(err){say(err.message);}finally{btn.disabled=false;}
  });
  window.addEventListener("classroom-updated",async()=>{try{await loadClassrooms();say("Classroom list refreshed.",true);}catch(err){say(err.message);}});
