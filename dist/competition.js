@@ -1116,6 +1116,9 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
   ];
   $("competitionLiveMetrics").replaceChildren();
   for(const [label,value] of metricCards){const card=el("div","competition-metric");card.append(el("span","",label),el("strong","",value));$("competitionLiveMetrics").append(card);}
+  let impactNote=$("competitionKpiImpactNote");
+  if(!impactNote){impactNote=el("p","form-hint");impactNote.id="competitionKpiImpactNote";$("competitionLiveMetrics").after(impactNote);}
+  impactNote.textContent="KPI ta’siri: AI baholagan qarorlar faqat “Qaror sifati” ko‘rsatkichining o‘rtachasiga qo‘shiladi. Zaxira, pul qoldig‘i, ishlab chiqarish, xarajat va OTIF esa tegishli xarid, qabul, ishlab chiqarish, jo‘natish va yetkazish amallari bajarilganda o‘zgaradi. Shuning uchun qaror yozishning o‘zi kompaniya operatsion holatini avtomatik o‘zgartirmaydi.";
   $("competitionSupplierList").replaceChildren();
   if(!suppliers.length)addEmpty($("competitionSupplierList"),"No suppliers registered.");
   for(const s of suppliers){const row=el("article","competition-task-card");row.append(el("b","",s.name+" · "+s.supplier_code),el("p","",s.lead_time_days+" kun · "+Number(s.unit_cost).toFixed(2)+" per unit · "+s.reliability_score+"% reliability"));$("competitionSupplierList").append(row);}
