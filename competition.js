@@ -48,11 +48,11 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
    await loadCompetition();
   }catch(err){
    const status=Number(err?.context?.status||err?.status||0);
+   try{await loadCompetition();}catch(_){}
    if(status===409){
-    try{await loadCompetition();}catch(_){}
-    say("AI baholash allaqachon davom etmoqda. Biroz kutib, yangilang.");
+    say("AI baholash allaqachon davom etmoqda yoki qaror baholangan. Natijani tekshiring.");
    }else{
-    say("Qaroringiz saqlandi, ammo AI baholash vaqtincha ishlamadi. Qarorlar tarixidan qayta urinishingiz mumkin. "+(err?.message||""));
+    say("Qaroringiz saqlandi, ammo AI baholash vaqtincha ishlamadi. Qarorlar tarixidagi tugma orqali qayta urinishingiz mumkin. "+(err?.message||""));
    }
    if(button)button.disabled=false;
   }
@@ -1307,5 +1307,5 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
  window.addEventListener("offline",()=>say("Internet uzildi. Yozilayotgan case javobi qurilmada avtomatik saqlanadi."));
   window.addEventListener("online",()=>say("Internet qaytdi. Saqlangan javobni yuborish uchun Submit tugmasini bosing.",true));
   db.auth.getSession().then(({data})=>initialize(data.session));
-  db.auth.onAuthStateChange((_event,session)=>{if(session)setTimeout(()=>initialize(session),0);else{root.hidden=true;user=null;activeCompetition=null;}});
+  db.auth.onAuthStateChange((_event,session)=>{if(session)setTimeout(()=>initialize(session),0);else{root.hidden=true;user=null;activeCompetition=null;document.body.classList.remove("student-competition-mode");}});
 }
