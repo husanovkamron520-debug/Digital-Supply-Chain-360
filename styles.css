@@ -798,3 +798,42 @@ body.warehouse3d-open #warehouse3dWorkspace{display:block!important}
  .competition-student-task-meta span{font-size:10px}
  .competition-student-task-help ul{font-size:13px;line-height:1.7}
 }
+
+/* Focused student workspace: one primary workflow, optional tools behind one disclosure. */
+.student-competition-mode .sidebar,
+.student-competition-mode .mobile-nav{display:none!important}
+.student-competition-mode .main-content{margin-left:0;max-width:none;padding:0 16px 28px}
+.student-competition-mode .main-content>:not(.topbar):not(#competitionWorkspace){display:none!important}
+.student-competition-mode .topbar{justify-content:flex-end}
+.student-competition-mode .topbar .crumb,
+.student-competition-mode .topbar .demo-tag,
+.student-competition-mode #resetBtn{display:none!important}
+.student-competition-mode #competitionWorkspace{width:min(100%,980px);margin:0 auto;padding:16px}
+.student-competition-mode #competitionWorkspace>.panel-heading{margin-bottom:10px}
+.student-competition-mode #competitionStudentPanel{display:grid;gap:12px}
+.student-competition-mode .competition-student-summary{margin:0}
+.student-competition-mode #studentTasksSection,
+.student-competition-mode #studentChallengesSection,
+.student-competition-mode #competitionDecisionForm{margin:0}
+.student-competition-mode .student-decision-form{border:1px solid rgba(83,213,208,.3);background:linear-gradient(145deg,rgba(17,43,59,.82),rgba(12,27,43,.96));border-radius:12px;padding:16px}
+.student-competition-mode .student-decision-form h3{font-size:15px;margin:0 0 8px}
+.student-competition-mode .student-decision-form textarea{min-height:150px;line-height:1.65}
+.student-competition-mode #studentMoreSections{margin-top:4px;border:1px solid var(--line);border-radius:10px;background:#0d1a2a;padding:0 13px}
+.student-competition-mode #studentMoreSections>summary{cursor:pointer;list-style:none;padding:14px 2px;color:#b7c9d9;font-size:11px;font-weight:700}
+.student-competition-mode #studentMoreSections>summary::-webkit-details-marker{display:none}
+.student-competition-mode #studentMoreSections>summary:after{content:"＋";float:right;color:var(--cyan);font-size:15px}
+.student-competition-mode #studentMoreSections[open]>summary:after{content:"−"}
+.student-competition-mode #studentMoreSections>*:not(summary){margin-bottom:12px}
+.student-competition-mode #studentMoreSections .competition-advanced{margin:10px 0}
+.student-competition-mode #studentMoreSections .competition-toolbar{display:grid}
+.student-competition-mode #studentMoreSections .competition-current{display:flex}
+.student-competition-mode #studentMoreSections .telegram-link-card,
+.student-competition-mode #studentMoreSections .warehouse3d-entry{display:grid}
+.student-competition-mode #studentMoreSections .competition-setup[hidden],
+.student-competition-mode #studentMoreSections [hidden]{display:none!important}
+@media(max-width:600px){
+ .student-competition-mode .main-content{padding:0 10px 22px}
+ .student-competition-mode #competitionWorkspace{padding:12px}
+ .student-competition-mode .student-decision-form{padding:13px}
+ .student-competition-mode .student-decision-form textarea{min-height:170px}
+}
