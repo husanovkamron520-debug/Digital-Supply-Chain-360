@@ -458,7 +458,7 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
     const teamWeights=teamRows.find(team=>team.id===m.team_id)?.company_templates?.scoring_weights||{};
     const weight=key=>Number.isFinite(Number(teamWeights[key]))&&Number(teamWeights[key])>0?" ("+Number(teamWeights[key])+"% vazn)":"";
     left.append(el("small","competition-kpi-breakdown","OTIF "+pct(m.service_score)+weight("service")+" · Xarajat "+pct(m.cost_score)+weight("cost")+" · Inventar "+pct(m.inventory_score)+weight("inventory")+" · Yetkazish muddati "+pct(m.lead_time_score)+weight("lead_time")+" · Ishlab chiqarish "+pct(m.productivity_score)+weight("productivity")+" · Qaror sifati "+pct(m.decision_quality_score)+weight("decision_quality")));
-   row.append(left,el("strong","",m.total_score===null?"Awaiting data":Number(m.total_score).toFixed(1)+"/100"));
+   row.append(left,el("strong","",m.total_score===null?"Ma’lumot kutilmoqda":Number(m.total_score).toFixed(1)+"/100"));
    $("competitionLeaderboard").append(row);
   }
   const individuals=new Map(),roleOwners=new Map();
@@ -482,7 +482,7 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
    if(!owner||owner.count!==1||!owner.student_id)continue;
    const member=(allMemberRows||[]).find(m=>m.student_id===owner.student_id&&m.team_id===task.team_id);
    const item=ensureIndividual(owner.student_id,task.team_id,member?.profiles?.full_name);
-   if(task.submission||["submitted","approved"].includes(task.status))item.taskSubmitted++;if(task.score!==null&&task.score!==undefined){item.taskEvaluated++;item.taskScores.push(Number(task.score));}
+   if(["submitted","approved"].includes(task.status))item.taskSubmitted++;if(task.score!==null&&task.score!==undefined){item.taskEvaluated++;item.taskScores.push(Number(task.score));}
   }
   $("competitionIndividualRanking").replaceChildren();
   const ranked=[...individuals.values()].map(x=>{
