@@ -260,7 +260,7 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
 
  async function renderTeacherCompetition(){
   const [{data:teams,error:teamError},{data:students,error:studentError},{data:tasks,error:taskError},{data:decisions,error:decisionError},{data:allMemberRows,error:memberError}]=await Promise.all([
-   db.from("competition_teams").select("id,name,company_template_id,company_templates(name,industry,business_model,case_study_note,source_urls)").eq("competition_id",activeCompetition.id).order("created_at"),
+   db.from("competition_teams").select("id,name,company_template_id,company_templates(name,industry,business_model,case_study_note,source_urls,scoring_weights)").eq("competition_id",activeCompetition.id).order("created_at"),
    db.from("classroom_members").select("student_id,profiles(full_name)").eq("classroom_id",activeClassId).order("joined_at"),
    db.from("competition_tasks").select("id,team_id,title,description,assigned_role,assigned_to,status,due_at,due_round,submitted_round,submission,review_note,score,feedback,ai_grade,ai_graded_at,ai_model").eq("competition_id",activeCompetition.id).order("created_at",{ascending:false}),
    db.from("competition_decisions").select("id,team_id,student_id,domain,decision_type,selected_option,rationale,inputs,score,feedback,ai_grade,ai_graded_at,ai_model,created_at,profiles!competition_decisions_student_id_fkey(full_name)").eq("competition_id",activeCompetition.id).order("created_at",{ascending:false}),
@@ -453,10 +453,12 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
   for(const [index,m] of (metricRows||[]).entries()){
    const row=el("article","competition-score-row");
    const left=el("div");const tm=taskMetricByTeam.get(m.team_id);
-    left.append(el("b","",(index+1)+". "+m.team_name),el("small","",m.company_name+" · data coverage "+Number(m.score_coverage_pct||0).toFixed(0)+"% · Tasks "+(tm?tm.approved_tasks+"/"+tm.due_tasks+" approved":"not assigned")));
+    left.append(el("b","",(index+1)+". "+m.team_name),el("small","",m.company_name+" · KPI qamrovi "+Number(m.score_coverage_pct||0).toFixed(0)+"% · Vazifalar "+(tm?tm.approved_tasks+"/"+tm.due_tasks+" tasdiqlangan":"biriktirilmagan")));
     const pct=value=>value===null||value===undefined?"—":Number(value).toFixed(1)+"%";
-    left.append(el("small","competition-kpi-breakdown","OTIF "+pct(m.service_score)+" · Cost "+pct(m.cost_score)+" · Inventory "+pct(m.inventory_score)+" · Lead time "+pct(m.lead_time_score)+" · Production plan "+pct(m.productivity_score)+" · Decisions "+pct(m.decision_quality_score)));
-   row.append(left,el("strong","",m.total_score===null?"Awaiting data":Number(m.total_score).toFixed(1)+"/100"));
+    const teamWeights=teamRows.find(team=>team.id===m.team_id)?.company_templates?.scoring_weights||{};
+    const weight=key=>Number.isFinite(Number(teamWeights[key]))&&Number(teamWeights[key])>0?" ("+Number(teamWeights[key])+"% vazn)":"";
+    left.append(el("small","competition-kpi-breakdown","OTIF "+pct(m.service_score)+weight("service")+" · Xarajat "+pct(m.cost_score)+weight("cost")+" · Inventar "+pct(m.inventory_score)+weight("inventory")+" · Yetkazish muddati "+pct(m.lead_time_score)+weight("lead_time")+" · Ishlab chiqarish "+pct(m.productivity_score)+weight("productivity")+" · Qaror sifati "+pct(m.decision_quality_score)+weight("decision_quality")));
+   row.append(left,el("strong","",m.total_score===null?"Ma’lumot kutilmoqda":Number(m.total_score).toFixed(1)+"/100"));
    $("competitionLeaderboard").append(row);
   }
   const individuals=new Map(),roleOwners=new Map();
@@ -467,9 +469,10 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
   }
   const ensureIndividual=(studentId,teamId,name)=>{
    const key=studentId+"|"+teamId;
-   if(!individuals.has(key))individuals.set(key,{name:name||"Student",decisionScores:[],taskScores:[],decisionSubmitted:0,decisionEvaluated:0,taskSubmitted:0,taskEvaluated:0});
+   if(!individuals.has(key))individuals.set(key,{name:name||"Student",teamName:teamRows.find(team=>team.id===teamId)?.name||"",decisionScores:[],taskScores:[],decisionSubmitted:0,decisionEvaluated:0,taskSubmitted:0,taskEvaluated:0});
    return individuals.get(key);
   };
+  for(const member of allMemberRows||[])ensureIndividual(member.student_id,member.team_id,member.profiles?.full_name);
   for(const d of decisionRows){
    const item=ensureIndividual(d.student_id,d.team_id,d.profiles?.full_name);
    item.decisionSubmitted++;if(d.score!==null){item.decisionEvaluated++;item.decisionScores.push(Number(d.score));}
@@ -479,21 +482,27 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
    if(!owner||owner.count!==1||!owner.student_id)continue;
    const member=(allMemberRows||[]).find(m=>m.student_id===owner.student_id&&m.team_id===task.team_id);
    const item=ensureIndividual(owner.student_id,task.team_id,member?.profiles?.full_name);
-   item.taskSubmitted++;if(task.score!==null&&task.score!==undefined){item.taskEvaluated++;item.taskScores.push(Number(task.score));}
+   if(["submitted","approved"].includes(task.status))item.taskSubmitted++;if(task.score!==null&&task.score!==undefined){item.taskEvaluated++;item.taskScores.push(Number(task.score));}
   }
   $("competitionIndividualRanking").replaceChildren();
-  const ranked=[...individuals.values()].filter(x=>x.decisionScores.length||x.taskScores.length).map(x=>{
+  const ranked=[...individuals.values()].map(x=>{
    const decisionAverage=x.decisionScores.length?x.decisionScores.reduce((a,b)=>a+b,0)/x.decisionScores.length:null;
    const taskAverage=x.taskScores.length?x.taskScores.reduce((a,b)=>a+b,0)/x.taskScores.length:null;
-   const average=decisionAverage!==null&&taskAverage!==null?(decisionAverage+taskAverage)/2:(decisionAverage??taskAverage);
-   return {...x,decisionAverage,taskAverage,average};
-  }).sort((a,b)=>b.average-a.average);
-  if(!ranked.length)addEmpty($("competitionIndividualRanking"),"Individual ranking appears after task and decision evaluations.");
+   const average=decisionAverage!==null&&taskAverage!==null?(decisionAverage+taskAverage)/2:null;
+   const provisional=decisionAverage??taskAverage;
+   return {...x,decisionAverage,taskAverage,average,provisional};
+  }).sort((a,b)=>{
+   const aScore=a.average??a.provisional,bScore=b.average??b.provisional;
+   if(aScore===null&&bScore===null)return a.name.localeCompare(b.name);
+   if(aScore===null)return 1;if(bScore===null)return -1;
+   return bScore-aScore;
+  });
+  if(!ranked.length)addEmpty($("competitionIndividualRanking"),"Jamoaga hali talaba biriktirilmagan.");
   for(const [index,p] of ranked.entries()){
-   const evidence=p.decisionEvaluated+" decision(s) + "+p.taskEvaluated+" case task(s) graded";
-   const submitted=p.decisionSubmitted+" decision(s) + "+p.taskSubmitted+" task(s) submitted";
-   const split="Decision avg "+(p.decisionAverage===null?"—":p.decisionAverage.toFixed(1))+" · Case avg "+(p.taskAverage===null?"—":p.taskAverage.toFixed(1))+" · 50/50";
-   const row=el("article","competition-score-row");row.append(el("b","",(index+1)+". "+p.name+" · "+evidence),el("small","",split),el("small","",submitted),el("strong","",p.decisionAverage!==null&&p.taskAverage!==null?p.average.toFixed(1)+"/100":"In progress"));
+   const evidence=p.decisionEvaluated+"/"+p.decisionSubmitted+" qaror baholangan · "+p.taskEvaluated+"/"+p.taskSubmitted+" topshiriq baholangan";
+   const split="Qarorlar "+(p.decisionAverage===null?"—":p.decisionAverage.toFixed(1)+"/100")+" · Keys "+(p.taskAverage===null?"—":p.taskAverage.toFixed(1)+"/100")+" · Yakuniy hisob 50/50";
+   const status=p.average!==null?"Yakuniy: "+p.average.toFixed(1)+"/100":p.provisional!==null?"Hozircha: "+p.provisional.toFixed(1)+"/100 · yakuniy emas":"Hali baholanmagan";
+   const row=el("article","competition-score-row");row.append(el("b","",(index+1)+". "+p.name+" · "+p.teamName),el("small","",evidence),el("small","",split),el("strong","",status));
    $("competitionIndividualRanking").append(row);
   }
     const {data:clock,error:clockError}=await db.from("competition_simulation_clock").select("current_round,round_limit,virtual_now").eq("competition_id",activeCompetition.id).maybeSingle();
