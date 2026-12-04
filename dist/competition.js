@@ -559,6 +559,7 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
     const button=el("button","",label);
     button.type="button";
     button.addEventListener("click",()=>{
+      if(target.tagName==="DETAILS")target.open=true;
       target.scrollIntoView({behavior:"smooth",block:"start"});
       target.setAttribute("tabindex","-1");
       target.focus({preventScroll:true});
@@ -598,7 +599,8 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
    const head=el("div","competition-student-task-head");
    head.append(el("b","",task.title));
    const meta=el("div","competition-student-task-meta");
-   meta.append(el("span","", "Holat: "+statusLabel(task.status)));
+   const taskStatusLabels={pending:"Kutilmoqda",in_progress:"Jarayonda",rejected:"Qayta ishlash kerak",submitted:"Yuborilgan",approved:"Tasdiqlangan",completed:"Yakunlangan"};
+   meta.append(el("span","", "Holat: "+(taskStatusLabels[task.status]||statusLabel(task.status))));
    if(task.assigned_role)meta.append(el("span","", "Rol: "+statusLabel(task.assigned_role)));
    if(task.due_round)meta.append(el("span","", "Muddat: "+task.due_round+"-raund"));
    if(task.due_at)meta.append(el("span","", "Oxirgi muddat: "+new Date(task.due_at).toLocaleString("uz-UZ")));
