@@ -533,80 +533,49 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
   const taskSection=taskHost?.closest(".competition-setup");
   const challengeSection=challengeHost?.closest(".competition-setup");
   if(!summary||!taskSection||!challengeSection)return;
-
   taskSection.id="studentTasksSection";
   challengeSection.id="studentChallengesSection";
   const companyDetails=panel.querySelector("details.competition-advanced");
   if(companyDetails)companyDetails.id="studentCompanyDetails";
-
+  const rolePanels={
+    procurement:["competitionXaridlarPanel","competitionSupplierPanel"],
+    supplier:["competitionSupplierPanel"],warehouse:["competitionWarehousePanel"],
+    manufacturer:["competitionManufacturerPanel"],customer:["competitionCustomerPanel"],
+    retailer:["competitionCustomerPanel"],operations:["competitionCustomerPanel"],
+    transport:["competitionTransportPanel"]
+  };
+  const dataPanel=isAmazonCase()?$("amazonCasePanel"):
+    (rolePanels[activeRole]||[]).map(id=>$(id)).find(node=>node&&!node.hidden);
+  const dataTarget=dataPanel||companyDetails;
   let nav=$("studentQuickNav");
   if(!nav){
     nav=el("nav","competition-student-quicknav");
     nav.id="studentQuickNav";
-    nav.setAttribute("aria-label","Ishtirokchi uchun tezkor bo‘limlar");
+    nav.setAttribute("aria-label","Asosiy ish bo‘limlari");
   }
   nav.replaceChildren();
   const targets=[
-    ["Vazifalar",taskSection],
-    ["Joriy muammolar",challengeSection],
-    ["Kompaniya ma’lumotlari",companyDetails]
+    ["Vazifalar",taskSection],["Muammolar",challengeSection],
+    [dataPanel?"Mening bo‘limim":"Kompaniya ma’lumoti",dataTarget]
   ];
-  const roleDataPanels=[
-    ["competitionSupplierPanel","Yetkazib beruvchi ma’lumotlari"],
-    ["competitionXaridlarPanel","Xarid ma’lumotlari"],
-    ["competitionWarehousePanel","Ombor ma’lumotlari"],
-    ["competitionManufacturerPanel","Ishlab chiqarish ma’lumotlari"],
-    ["competitionCustomerPanel","Mijoz buyurtmalari"],
-    ["competitionTransportPanel","Transport ma’lumotlari"],
-    ["amazonCasePanel","Kompaniya operatsiyalari"]
-  ];
-  for(const [id,label] of roleDataPanels){
-    const target=$(id);
-    if(target&&!target.hidden)targets.push([label,target]);
-  }
   for(const [label,target] of targets){
     if(!target)continue;
-    const button=el("button","",label);
-    button.type="button";
+    const button=el("button","",label);button.type="button";
     button.addEventListener("click",()=>{
       if(target.tagName==="DETAILS")target.open=true;
       target.scrollIntoView({behavior:"smooth",block:"start"});
-      target.setAttribute("tabindex","-1");
-      target.focus({preventScroll:true});
+      target.setAttribute("tabindex","-1");target.focus({preventScroll:true});
     });
     nav.append(button);
   }
   panel.insertBefore(nav,summary.nextSibling);
-  let guide=$("studentRoleDataGuide");
-  if(!guide){
-    guide=el("section","competition-student-data-guide");
-    guide.id="studentRoleDataGuide";
-  }
-  const roleGuides={
-    procurement:"Avval yetkazib beruvchilarning narxi, yetkazish muddati va ishonchliligini solishtiring. Keyin ombor qoldig‘i va ochiq mijoz buyurtmalarini tekshiring.",
-    supplier:"Yetkazib beruvchi shartlari, yetkazish majburiyatlari va xizmat darajasi (SLA) o‘zgarishlarini tekshiring. Haqiqiy xarid buyurtmasini xaridlar menejeri yaratadi.",
-    warehouse:"Ombor qoldiqlari, qayta buyurtma darajasi va kelayotgan xarid buyurtmalarini tekshiring. Yetib kelish sanasi bilan qabul qilingan miqdorni solishtiring.",
-    manufacturer:"Xomashyo qoldig‘i, tayyor mahsulot, bajarilmagan mijoz talabi va qolgan ishlab chiqarish quvvatini birga tekshiring.",
-    transport:"Ochiq mijoz buyurtmalari, jo‘natmalar, ETA va yetkazish muddatlarini tekshiring. Qancha mahsulot hali jo‘natilmaganini aniqlang.",
-    customer:"Mijoz buyurtmalari, talab miqdori, mahsulot mavjudligi va kelishilgan muddatlarni tekshiring.",
-    retailer:"Mijoz talabi, tayyor mahsulot zaxirasi va buyurtmalar muddatini birga ko‘rib chiqing.",
-    operations:"Talab, zaxira, buyurtmalar va xizmat ko‘rsatish ko‘rsatkichlarini birgalikda kuzating.",
-    finance:"Pul qoldig‘i, xarid majburiyatlari, ishlab chiqarish xarajatlari va kutilayotgan tushumlarni tekshiring.",
-    analyst:"Jonli KPI ko‘rsatkichlari, OTIF, zaxira, yetkazish muddati va topshiriqlar bajarilish darajasini taqqoslang."
-  };
-  guide.replaceChildren(
-    el("strong","","Siz uchun kerakli ma’lumotlar"),
-    el("p","",roleGuides[activeRole]||"Avval jamoangizning jonli ko‘rsatkichlari va sizga biriktirilgan topshiriqdagi dalillarni tekshiring.")
-  );
-  panel.insertBefore(guide,nav.nextSibling);
-  panel.insertBefore(taskSection,guide.nextSibling);
+  panel.insertBefore(taskSection,nav.nextSibling);
   panel.insertBefore(challengeSection,taskSection.nextSibling);
   const taskHeading=taskSection.querySelector("h3");
   if(taskHeading)taskHeading.textContent="Sizga biriktirilgan vazifalar";
   const challengeHeading=challengeSection.querySelector("h3");
   if(challengeHeading)challengeHeading.textContent="Jamoangizdagi joriy muammolar";
 }
-
  async function renderStudentCompetition(){
   const {data:memberships,error}=await db.from("competition_team_members").select("team_id,operational_role")
    .eq("competition_id",activeCompetition.id).eq("student_id",user.id).order("joined_at");
@@ -641,11 +610,6 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
    const instruction=el("div","competition-student-task-instruction");
    instruction.append(el("strong","","Topshiriq sharti"),el("p","competition-task-description",task.description||"Topshiriq bo‘yicha ko‘rsatma berilmagan. O‘qituvchingizdan aniqlashtiring."));
    card.append(instruction);
-   const help=el("div","competition-student-task-help");
-   help.append(el("strong","","Qanday bajarish kerak?"));
-   const steps=el("ol","");
-   ["Vaziyat va topshiriq shartini diqqat bilan o‘qing.","Jamoangizning tegishli ma’lumotlari va ko‘rsatkichlarini tekshiring.","Qaroringizni sabab, dalil va kerakli hisob-kitoblar bilan yozing."].forEach(label=>steps.append(el("li","",label)));
-   help.append(steps);card.append(help);
    const taskRole=task.assigned_role||activeRole;
    const answerGuides={
     procurement:["Tanlangan yetkazib beruvchi va tanlov sababi","Narx va yetkazish muddatining taqqoslanishi","Zaxira yoki talabga ta’siri va asosiy xavf"],
@@ -660,7 +624,7 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
     analyst:["Ishlatilgan KPI va ma’lumot manbasi","Hisoblash yoki taqqoslash usuli","Xulosa va tavsiya etilgan chora"]
    };
    const answerGuide=el("div","competition-student-task-help");
-   answerGuide.append(el("strong","","Javobingizda nimalar bo‘lishi kerak?"));
+   answerGuide.append(el("strong","","Javobingizda bo‘lishi kerak"));
    const answerPoints=el("ul","");
    (answerGuides[taskRole]||["Qabul qilgan qaroringiz","Qaroringizni tasdiqlovchi ma’lumot yoki hisob-kitob","Xavf va kutilayotgan natija"]).forEach(label=>answerPoints.append(el("li","",label)));
    answerGuide.append(answerPoints);card.append(answerGuide);
