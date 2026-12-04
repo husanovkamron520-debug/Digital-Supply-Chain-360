@@ -21,8 +21,10 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-      - name: Type-check AI grading Edge Function
-        run: deno check supabase/functions/competition-ai-grade/index.ts
+      - name: Type-check AI grading Edge Functions
+        run: |
+          deno check supabase/functions/competition-ai-grade/index.ts
+          deno check supabase/functions/competition-ai-grade-decision/index.ts
       - name: Test deterministic AI grading policy
         run: deno test supabase/functions/competition-ai-grade/grading-policy.test.ts
       - name: Type-check Telegram password recovery Edge Function
@@ -36,6 +38,7 @@ jobs:
           paths = [
               Path("supabase/migrations/20261117190000_telegram_email_registration.sql"),
               Path("supabase/migrations/202611200001_supplychain14_telegram_notifications.sql"),
+              Path("supabase/migrations/202612040001_competition_decision_ai_grading.sql"),
           ]
           for path in paths:
               parse_sql(path.read_text())

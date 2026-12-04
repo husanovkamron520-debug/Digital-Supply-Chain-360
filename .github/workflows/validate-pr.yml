@@ -32,7 +32,9 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           from pglast import parse_sql
-          files = sorted(Path("supabase/migrations").glob("2026111800*.sql"))
+          files = sorted(Path("supabase/migrations").glob("2026111800*.sql")) + [
+              Path("supabase/migrations/202612040001_competition_decision_ai_grading.sql")
+          ]
           for path in files:
               parse_sql(path.read_text())
               print(f"SQL parsed: {path}")

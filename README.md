@@ -63,12 +63,11 @@ These are educational simulations based on publicly known business models, not o
 6. Calculate round scores and finalise the competition after the last round.
 
 **Student workflow**
-- Work only inside the assigned company team and role.
-- Compare supplier price, lead time, and reliability; place purchase orders.
-- Receive stock only when the simulated supplier availability date has elapsed.
-- Convert raw materials into finished goods within company production capacity.
-- Dispatch available finished goods, then confirm delivery after the simulated transport ETA.
-- Submit role tasks and explain operational decisions.
+- After joining an active team, students see a focused workspace with their assigned role, tasks, current team problems, and one short decision form. Navigation, company KPIs, the 3D warehouse, Telegram linking, and rankings are tucked into one “Qo‘shimcha bo‘limlar” disclosure.
+- Students submit one concise decision explanation covering relevant numbers, the chosen action, risks, and expected KPI impact.
+- The `competition-ai-grade-decision` Edge Function grades the decision automatically against a 100-point supply-chain rubric. The score and feedback are saved immediately and included in individual/team decision-quality results.
+- Teachers can review the AI evidence and override the score when necessary.
+- Role-specific operational tools remain available under “Qo‘shimcha bo‘limlar”; students do not need to fill out multiple long assessment fields.
 
 **Live operational data**
 - Team-specific suppliers, inventory, purchase orders, customer orders, production runs, shipments, finance ledger, and event history.
@@ -77,7 +76,7 @@ These are educational simulations based on publicly known business models, not o
 - OTIF uses delivered quantities against on-time quantities, including orders already due but still undelivered.
 - Team score uses weighted service (25%), cost (20%), inventory health (15%), lead time (15%), productivity (10%), and evaluated decision quality (15%). Score coverage is shown; a live total is withheld until delivery, production, and evaluated decision evidence exists. Finalisation records zero for a team with insufficient evidence rather than inventing performance.
 - After the teacher completes the competition, a locked final financial report shows revenue, recorded operating costs, operating surplus, profit margin, return on starting capital, closing cash, OTIF, inventory health and final score. The report is calculated from the saved simulation ledger; it is not audited company financial data.
-- Individual rankings use teacher-evaluated decision scores. The public leaderboard exposes aggregate team and individual results, not other teams' operational records or decision rationales.
+- Individual rankings use automatically AI-graded decision scores (teachers may override them). The public leaderboard exposes aggregate team and individual results, not other teams' operational records or decision rationales.
 
 Competition writes are performed through role-validated database RPCs. RLS isolates operational records by team; teachers can review the whole classroom. Direct client writes to competition tables are revoked.
 
@@ -105,9 +104,13 @@ Classroom-level order, shipment, inventory, scenario, and participation metrics.
 ## Deployment
 
 A push to `main` runs `.github/workflows/deploy.yml`:
-1. Checks JavaScript syntax.
-2. Copies HTML, CSS, and JavaScript files into `dist/`.
-3. Deploys static assets to Cloudflare Workers.
+1. Checks JavaScript syntax and verifies that root assets match `dist/`.
+2. Deploys static assets to Cloudflare Workers.
+
+The decision-grading backend also needs its database migration and Edge Function deployed to the connected Supabase project:
+`supabase db push`
+`supabase functions deploy competition-ai-grade-decision`
+The function uses the same Supabase and Gemini secrets as the existing `competition-ai-grade` function.
 
 Required GitHub Actions configuration:
 - Secret: `CLOUDFLARE_API_TOKEN`
