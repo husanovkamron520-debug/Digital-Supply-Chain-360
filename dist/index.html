@@ -214,12 +214,12 @@
                         <div id="competitionTaskList" class="competition-record-list"><p class="empty-state">Hozircha topshiriqlar yo‘q.</p></div>
                       </div>
           </details>
-          <details class="competition-advanced">
+          <details class="competition-advanced" open>
             <summary>Natijalar, ballar va o‘qituvchi bahosi</summary>
                       <div class="competition-setup">
-                        <div class="competition-section-head"><h3>Jamoalarning jonli natijalari</h3><p>Calculated from this competition's saved operations, not sample dashboard figures.</p></div>
+                        <div class="competition-section-head"><h3>Jamoalarning jonli natijalari</h3><p>Natijalar namunaviy raqamlardan emas, musobaqada saqlangan haqiqiy operatsion amallardan hisoblanadi.</p></div>
                         <div class="competition-round-controls"><span id="competitionRoundInfo">Round 1 / 3 · Virtual time</span><button class="secondary-button" id="competitionAdvanceRound" type="button">Keyingi bosqichga o‘tish (+10 kun)</button><button class="secondary-button" id="competitionCompleteButton" type="button" hidden>Musobaqani yakunlash va natijalarni tasdiqlash</button><button class="secondary-button" id="competitionCalculateScores" type="button">Rasmiy bosqich ballarini hisoblash</button></div>
-                        <p class="form-hint">Qaror bahosi kompaniyaning “Qaror sifati” KPI komponentiga qo‘shiladi. Zaxira, pul oqimi, ishlab chiqarish va OTIF esa faqat tegishli operatsion amallar bajarilgach o‘zgaradi. Umumiy jamoa balli yetarli operatsion dalil, jumladan yetkazib berishlar bo‘lgach hisoblanadi.</p>
+                        <p class="form-hint">AI bahosi kompaniya KPI’ida faqat “Qaror sifati” komponentiga ta’sir qiladi. Zaxira, pul oqimi, ishlab chiqarish va OTIF tegishli operatsion amallar bajarilganda o‘zgaradi. Umumiy jamoa balli yetkazib berishlar va baholangan qarorlar kabi yetarli dalil bo‘lgandagina hisoblanadi.</p>
                          <div id="competitionLeaderboard" class="competition-record-list"><p class="empty-state">Hozircha operatsion ballar yo‘q.</p></div>
                         <div class="competition-setup" id="competitionFinalReportsWrap" hidden>
                           <h3>Amazon — yakuniy moliyaviy hisobot</h3>
@@ -229,7 +229,7 @@
                       </div>
                       <div class="competition-setup">
                         <h3>Shaxsiy hissalar reytingi</h3>
-                        <p class="form-hint">Final individual grade: 50% case-task average + 50% evaluated-decision average.</p>
+                        <p class="form-hint">Yakuniy shaxsiy ball: keys topshirig‘i o‘rtachasi 50% + baholangan qarorlar o‘rtachasi 50%. Ikkala qism ham baholangandagina yakuniy ball chiqadi.</p>
                         <div id="competitionIndividualRanking" class="competition-record-list"><p class="empty-state">No evaluated contributions yet.</p></div>
                       </div>
                       <div class="competition-setup">
@@ -245,7 +245,7 @@
             <div><span>Sizning kompaniya jamoangiz</span><strong id="competitionStudentTeam">—</strong></div>
             <div><span>Sizga biriktirilgan rol</span><strong id="competitionStudentRole">—</strong></div>
           </div>
-          <details class="competition-advanced">
+          <details class="competition-advanced" open>
             <summary>Kompaniya ma’lumotlari va batafsil KPI</summary>
                       <div class="competition-setup" id="competitionCompanyCase">
                         <h3>Kompaniya keys profili</h3>
@@ -321,7 +321,7 @@
             <div id="competitionCustomerOrderList" class="competition-record-list"></div>
             <h3>Yuklarni kuzatish</h3><div id="competitionShipmentList" class="competition-record-list"></div>
           </div>
-          <details class="competition-advanced">
+          <details class="competition-advanced" open>
             <summary>Guruh reytingi</summary>
                       <div class="competition-setup">
                         <h3>Guruh reytingi · barcha jamoalar</h3>
@@ -352,7 +352,7 @@
             <p class="form-hint">Bitta matn yetarli. Hisob-kitob, tanlov sababi, xavf va kutilayotgan natijani yozing. AI 100 ballik mezon bo‘yicha tekshiradi.</p>
             <button class="primary-button" id="competitionDecisionButton" type="submit">AI ga yuborish va baholash</button>
           </form>
-          <details class="competition-advanced">
+          <details class="competition-advanced" open>
             <summary>Qarorlaringiz tarixi</summary>
                       <div class="competition-setup"><h3>Qarorlaringiz tarixi</h3><div id="competitionStudentDecisionHistory" class="competition-record-list"><p class="empty-state">No decisions submitted yet.</p></div></div>
           </details>
