@@ -551,9 +551,19 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
     ["Joriy muammolar",challengeSection],
     ["Kompaniya ma’lumotlari",companyDetails]
   ];
-  const actionPanels=["competitionSupplierPanel","competitionXaridlarPanel","competitionWarehousePanel","competitionManufacturerPanel","competitionCustomerPanel","competitionTransportPanel"];
-  const activeAction=actionPanels.map(id=>$(id)).find(node=>node&&!node.hidden);
-  if(activeAction)targets.push(["Amallarim",activeAction]);
+  const roleDataPanels=[
+    ["competitionSupplierPanel","Yetkazib beruvchi ma’lumotlari"],
+    ["competitionXaridlarPanel","Xarid ma’lumotlari"],
+    ["competitionWarehousePanel","Ombor ma’lumotlari"],
+    ["competitionManufacturerPanel","Ishlab chiqarish ma’lumotlari"],
+    ["competitionCustomerPanel","Mijoz buyurtmalari"],
+    ["competitionTransportPanel","Transport ma’lumotlari"],
+    ["amazonCasePanel","Kompaniya operatsiyalari"]
+  ];
+  for(const [id,label] of roleDataPanels){
+    const target=$(id);
+    if(target&&!target.hidden)targets.push([label,target]);
+  }
   for(const [label,target] of targets){
     if(!target)continue;
     const button=el("button","",label);
@@ -567,7 +577,29 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
     nav.append(button);
   }
   panel.insertBefore(nav,summary.nextSibling);
-  panel.insertBefore(taskSection,nav.nextSibling);
+  let guide=$("studentRoleDataGuide");
+  if(!guide){
+    guide=el("section","competition-student-data-guide");
+    guide.id="studentRoleDataGuide";
+  }
+  const roleGuides={
+    procurement:"Avval yetkazib beruvchilarning narxi, yetkazish muddati va ishonchliligini solishtiring. Keyin ombor qoldig‘i va ochiq mijoz buyurtmalarini tekshiring.",
+    supplier:"Yetkazib beruvchi shartlari, yetkazish majburiyatlari va xizmat darajasi (SLA) o‘zgarishlarini tekshiring. Haqiqiy xarid buyurtmasini xaridlar menejeri yaratadi.",
+    warehouse:"Ombor qoldiqlari, qayta buyurtma darajasi va kelayotgan xarid buyurtmalarini tekshiring. Yetib kelish sanasi bilan qabul qilingan miqdorni solishtiring.",
+    manufacturer:"Xomashyo qoldig‘i, tayyor mahsulot, bajarilmagan mijoz talabi va qolgan ishlab chiqarish quvvatini birga tekshiring.",
+    transport:"Ochiq mijoz buyurtmalari, jo‘natmalar, ETA va yetkazish muddatlarini tekshiring. Qancha mahsulot hali jo‘natilmaganini aniqlang.",
+    customer:"Mijoz buyurtmalari, talab miqdori, mahsulot mavjudligi va kelishilgan muddatlarni tekshiring.",
+    retailer:"Mijoz talabi, tayyor mahsulot zaxirasi va buyurtmalar muddatini birga ko‘rib chiqing.",
+    operations:"Talab, zaxira, buyurtmalar va xizmat ko‘rsatish ko‘rsatkichlarini birgalikda kuzating.",
+    finance:"Pul qoldig‘i, xarid majburiyatlari, ishlab chiqarish xarajatlari va kutilayotgan tushumlarni tekshiring.",
+    analyst:"Jonli KPI ko‘rsatkichlari, OTIF, zaxira, yetkazish muddati va topshiriqlar bajarilish darajasini taqqoslang."
+  };
+  guide.replaceChildren(
+    el("strong","","Siz uchun kerakli ma’lumotlar"),
+    el("p","",roleGuides[activeRole]||"Avval jamoangizning jonli ko‘rsatkichlari va sizga biriktirilgan topshiriqdagi dalillarni tekshiring.")
+  );
+  panel.insertBefore(guide,nav.nextSibling);
+  panel.insertBefore(taskSection,guide.nextSibling);
   panel.insertBefore(challengeSection,taskSection.nextSibling);
   const taskHeading=taskSection.querySelector("h3");
   if(taskHeading)taskHeading.textContent="Sizga biriktirilgan vazifalar";
@@ -1083,7 +1115,7 @@ if(root && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith(
   }
   setHidden("competitionSupplierPanel",isAmazonCase()||!["supplier","procurement"].includes(activeRole));
   setHidden("competitionSupplierTermsForm",isAmazonCase()||activeRole!=="supplier"||!canPlan);
-  setHidden("competitionProcurementPanel",isAmazonCase()||activeRole!=="procurement");
+  setHidden("competitionXaridlarPanel",isAmazonCase()||activeRole!=="procurement");
   setHidden("competitionWarehousePanel",isAmazonCase()||activeRole!=="warehouse");
   setHidden("competitionManufacturerPanel",isAmazonCase()||activeRole!=="manufacturer");
   setHidden("competitionCustomerPanel",isAmazonCase()||!["customer","retailer","operations"].includes(activeRole));
